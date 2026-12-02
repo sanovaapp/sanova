@@ -6675,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.87';
+var SANOVA_VERSION = '3.10.88';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -23990,31 +23990,52 @@ window.addEventListener('beforeunload',function(){
       var localOwnedBy = localObj && localObj.ownedBy;
       var localUpdatedAt = (localObj && localObj.updatedAt) || 0;
       var nuvemUpdatedAt = (nuvem && nuvem.updatedAt) || 0;
-      var trocouDeConta = localOwnedBy && localOwnedBy !== user.id;
+      // v3.10.88: dado local so vale se for COMPROVADAMENTE desta conta.
+      // Antes, dado local sem dono era adotado e enviado pra nuvem da conta
+      // nova: quem criava conta num aparelho ja usado herdava os registros de
+      // outra pessoa (achado no teste de 01/12/2026).
+      var localEhMeu = !!(localOwnedBy && localOwnedBy === user.id);
+      var KEY = window.LS || 'equilibra_v5';
+      var gravaLocal = function(obj){
+        try{ obj.ownedBy = user.id; localStorage.setItem(KEY, JSON.stringify(obj)); }catch(e){}
+      };
 
-      if(trocouDeConta){
-        // Dados de outra conta no dispositivo. NAO sobrescreve com nuvem antes
-        // do dono original sincronizar. Usa nuvem desta conta (ou vazio se nao tem).
-        try{
-          if(typeof toast === 'function') toast('Trocou de conta — carregando dados desta conta', 3500);
-        }catch(e){}
-        if(nuvem){
-          try{ localStorage.setItem(window.LS || 'equilibra_v5', JSON.stringify(nuvem)); }catch(e){}
-        } else {
-          // Sem nuvem nesta conta → reset local, deixa app carregar como novo
-          try{ localStorage.removeItem(window.LS || 'equilibra_v5'); }catch(e){}
+      if(!localEhMeu){
+        // Local vazio, sem dono ou de outra conta: nunca sobe pra esta conta.
+        var utmPrimeiro = null, utmUltimo = null;
+        if(temLocal){
+          if(localOwnedBy){
+            try{ if(typeof toast === 'function') toast('Trocou de conta — carregando dados desta conta', 3500); }catch(e){}
+          }else{
+            // Sem dono: guarda so a origem do anuncio (nao e dado de saude).
+            try{
+              utmPrimeiro = localObj && localObj.profile && localObj.profile.utmFirstTouch;
+              utmUltimo   = localObj && localObj.profile && localObj.profile.utmLastTouch;
+            }catch(e){}
+            // Copia de seguranca fora do alcance do app, caso seja dado antigo do proprio dono.
+            try{ if(localObj && localObj.profile && localObj.profile.age) localStorage.setItem(KEY + '_orfao', JSON.stringify(localObj)); }catch(e){}
+          }
+        }
+        try{ localStorage.removeItem(KEY + '_backup'); }catch(e){}
+        if(temNuvem){
+          gravaLocal(nuvem);
+        }else{
+          try{ localStorage.removeItem(KEY); }catch(e){}
+          if(utmPrimeiro || utmUltimo){
+            var semente = { profile: {} };
+            if(utmPrimeiro) semente.profile.utmFirstTouch = utmPrimeiro;
+            if(utmUltimo)   semente.profile.utmLastTouch  = utmUltimo;
+            gravaLocal(semente);
+          }
         }
         if(typeof window.carregar === 'function') window.carregar();
       }else if(temNuvem && nuvemUpdatedAt >= localUpdatedAt){
         // Nuvem é mais recente (ou empate) → restaura nuvem
-        try{ localStorage.setItem(window.LS || 'equilibra_v5', JSON.stringify(nuvem)); }catch(e){}
+        gravaLocal(nuvem);
         if(typeof window.carregar === 'function') window.carregar();
-      }else if(temLocal && localUpdatedAt > nuvemUpdatedAt){
-        // Local é mais recente → mantém local e SOBE pra nuvem (não perde dados)
-        try{ if(typeof toast === 'function') toast('Dados locais mais recentes — sincronizando…', 2500); }catch(e){}
-        await sincronizarAgora();
-      }else if(temLocal && !temNuvem){
-        // Primeiro login com dados locais: sobe pra nuvem
+      }else{
+        // Local é desta conta e mais recente (ou nuvem vazia) → sobe pra nuvem
+        try{ if(temNuvem && typeof toast === 'function') toast('Dados locais mais recentes — sincronizando…', 2500); }catch(e){}
         await sincronizarAgora();
       }
     }catch(e){ console.warn('[Cloud] pull falhou, seguindo com local', e); }
@@ -24061,16 +24082,18 @@ window.addEventListener('beforeunload',function(){
     try{
       var badge = elAG('agSyncBadge');
       if(badge){ elAG('agSyncTxt').textContent='Salvando...'; badge.style.display='flex'; }
-      await sb.from('app_state').upsert({
+      var up = await sb.from('app_state').upsert({
         user_id: usuarioAtual.id,
         state: window.S,
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id' });
+      if(up && up.error) throw up.error;
       if(badge){
         elAG('agSyncTxt').textContent='Sincronizado';
         setTimeout(function(){ badge.style.display='none'; }, 1500);
       }
-    }catch(e){ console.warn('[Cloud] sync falhou (offline?)', e); }
+      return true;
+    }catch(e){ console.warn('[Cloud] sync falhou (offline?)', e); return false; }
   }
 
   // Embrulha o salvar() original pra sincronizar com debounce
@@ -24120,12 +24143,22 @@ window.addEventListener('beforeunload',function(){
   // v3.10.14: FORÇA sync antes de signOut pra não perder dados locais.
   // Bruno: dados de hoje sumiram ao trocar entre contas.
   window.sanovaLogout = async function(){
+    var subiu = false;
     try{
       if(usuarioAtual && window.S){
         clearTimeout(syncTimer);
-        await sincronizarAgora();
+        subiu = await sincronizarAgora();
       }
     }catch(e){ console.warn('[Cloud] sync de logout falhou:', e); }
+    // v3.10.88: saiu da conta, o aparelho nao fica com os registros dela.
+    // So limpa se a nuvem confirmou que recebeu (sem internet, fica guardado
+    // e carimbado com o dono, que e o unico que volta a ve-lo).
+    if(subiu && !document.body.classList.contains('spectator-mode')){
+      try{
+        var K = window.LS || 'equilibra_v5';
+        localStorage.removeItem(K); localStorage.removeItem(K + '_backup');
+      }catch(e){}
+    }
     try{ if(sb) await sb.auth.signOut(); }catch(e){}
     usuarioAtual = null;
     location.reload();
