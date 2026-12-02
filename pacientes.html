@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanova · seu tratamento com GLP-1 organizado no celular</title>
+<meta name="description" content="Aplicativo para quem está em tratamento com GLP-1: doses, peso, proteína, sintomas e um resumo para levar à consulta. 7 dias grátis, sem cartão.">
+<link rel="canonical" href="https://sanova.app.br/pacientes.html">
+<meta property="og:title" content="Sanova · seu tratamento com GLP-1 organizado no celular">
+<meta property="og:description" content="Doses, peso, proteína e sintomas em um só lugar. 7 dias grátis, sem cartão.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanova.app.br/pacientes.html">
+<meta property="og:image" content="https://sanova.app.br/icon-512.png">
+<meta name="theme-color" content="#07190d">
+<link rel="icon" href="/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página de vendas para pacientes (mesma folha da página de profissionais). Mesma identidade do app:
+   verde-floresta, creme, Fraunces nos títulos, Plus Jakarta Sans no texto. */
+:root{
+  --g900:#031608; --g800:#07190d; --g700:#0d2e18; --g600:#0f5a29;
+  --g500:#1a9e4f; --g450:#22c55e; --g300:#86efac; --g200:#bbf7d0;
+  --cream:#f7f2e8; --cream2:#f1ebdd; --cream3:#e2d9c6;
+  --ink:#16241b; --ink2:#3b4a40; --muted:#6b7a70;
+  --sf:'Fraunces',Georgia,serif;
+  --ss:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--ss);color:var(--ink);background:var(--cream);line-height:1.6;font-size:16px}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--sf);font-weight:500;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2rem,5.4vw,3.3rem)}
+h2{font-size:clamp(1.55rem,3.6vw,2.2rem)}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+
+/* topo e herói */
+.hero{background:radial-gradient(120% 90% at 85% 0%,#12381f 0%,var(--g800) 48%,var(--g900) 100%);color:#fff;padding:0 0 64px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--sf);font-size:1.45rem;text-decoration:none;color:#fff}
+.brand span.pro{font-family:var(--ss);font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--g300);border:1px solid rgba(134,239,172,.45);border-radius:999px;padding:3px 9px}
+.top a.entrar{font-size:.9rem;font-weight:600;color:var(--g200);text-decoration:none;padding:10px 4px}
+.top a.entrar:hover{text-decoration:underline}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding-top:34px}
+.hero .eyebrow{color:var(--g300)}
+.hero h1{margin:14px 0 18px}
+.hero p.lead{font-size:1.1rem;color:rgba(255,255,255,.82);max-width:34em}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:28px}
+.btn{display:inline-block;background:linear-gradient(180deg,#25cf63,var(--g500));color:#04200e;font-weight:700;font-size:1.02rem;text-decoration:none;padding:15px 26px;border-radius:14px;box-shadow:0 10px 26px rgba(26,158,79,.32);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(26,158,79,.4)}
+.btn:focus-visible,.top a:focus-visible,.faq summary:focus-visible{outline:3px solid var(--g300);outline-offset:3px}
+.cta-note{font-size:.9rem;color:rgba(255,255,255,.7)}
+.phone{border-radius:26px;overflow:hidden;border:1px solid rgba(134,239,172,.22);box-shadow:0 30px 60px rgba(0,0,0,.45);max-width:330px;margin-left:auto;background:var(--g800)}
+.demo-tag{font-size:.74rem;color:rgba(255,255,255,.55);text-align:right;margin-top:10px;max-width:330px;margin-left:auto}
+
+section{padding:68px 0}
+.sec-head{max-width:40em;margin-bottom:34px}
+.sec-head .eyebrow{color:var(--g600)}
+.sec-head h2{margin-top:10px}
+.sec-head p{margin-top:12px;color:var(--ink2)}
+
+/* o intervalo entre consultas */
+.gap{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gap div{background:#fff;border:1px solid var(--cream3);border-radius:18px;padding:22px}
+.gap h3{margin-bottom:8px}
+.gap p{color:var(--ink2);font-size:.96rem}
+
+/* como funciona */
+.como{background:var(--cream2)}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:passo;list-style:none;margin:0;padding:0}
+.passos li{counter-increment:passo;background:var(--cream);border:1px solid var(--cream3);border-radius:18px;padding:24px 22px}
+.passos li::before{content:counter(passo);display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--g700);color:var(--g200);font-family:var(--sf);font-size:1.05rem;margin-bottom:14px}
+.passos h3{margin-bottom:6px}
+.passos p{color:var(--ink2);font-size:.96rem}
+
+/* telas */
+.telas{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.tela figure{margin:0}
+.tela img{border-radius:22px;border:1px solid var(--cream3);box-shadow:0 18px 40px rgba(7,25,13,.16);max-width:320px;margin:0 auto}
+.tela figcaption{max-width:320px;margin:16px auto 0}
+.tela figcaption strong{display:block;font-family:var(--sf);font-size:1.15rem;font-weight:600;margin-bottom:4px}
+.tela figcaption span{color:var(--ink2);font-size:.95rem}
+.nota-demo{margin-top:26px;font-size:.84rem;color:var(--muted);text-align:center}
+
+/* preço */
+.preco{background:radial-gradient(110% 120% at 10% 0%,#12381f 0%,var(--g800) 55%,var(--g900) 100%);color:#fff}
+.preco .sec-head .eyebrow{color:var(--g300)}
+.preco .sec-head p{color:rgba(255,255,255,.78)}
+.plano{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center;border:1px solid rgba(134,239,172,.25);border-radius:22px;padding:30px;background:rgba(255,255,255,.03)}
+.valor{font-family:var(--sf);font-size:3.2rem;line-height:1}
+.valor small{font-family:var(--ss);font-size:1rem;color:rgba(255,255,255,.65);font-weight:400}
+.plano .teste{margin-top:10px;color:var(--g300);font-weight:600}
+.plano ul{margin:0;padding:0 0 0 20px;color:rgba(255,255,255,.86)}
+.plano li{margin:6px 0}
+.plano .btn{margin-top:22px}
+
+/* limites */
+.limites{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.limites div{border-left:3px solid var(--g500);padding:4px 0 4px 18px}
+.limites h3{margin-bottom:6px}
+.limites p{color:var(--ink2);font-size:.96rem}
+.aviso{margin-top:28px;background:#fff;border:1px solid var(--cream3);border-radius:16px;padding:18px 20px;color:var(--ink2);font-size:.95rem}
+.aviso strong{color:var(--ink)}
+
+/* perguntas */
+.faq{background:var(--cream2)}
+.faq details{background:var(--cream);border:1px solid var(--cream3);border-radius:14px;padding:0 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600;padding:17px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-family:var(--sf);font-size:1.4rem;color:var(--g600);flex-shrink:0}
+.faq details[open] summary::after{content:'–'}
+.faq details p{padding:0 0 18px;color:var(--ink2);max-width:46em}
+
+.fim{text-align:center;padding:74px 0}
+.fim h2{max-width:20em;margin:0 auto 14px}
+.fim p{color:var(--ink2);margin-bottom:26px}
+.fim .cta-note{color:var(--muted);display:block;margin-top:14px}
+
+footer{background:var(--g900);color:rgba(255,255,255,.6);font-size:.86rem;padding:30px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{color:var(--g200)}
+
+@media (max-width:820px){
+  .hero-grid,.telas,.plano,.limites{grid-template-columns:1fr}
+  .gap,.passos{grid-template-columns:1fr}
+  .phone,.demo-tag{margin-left:auto;margin-right:auto;text-align:center}
+  .hero{padding-bottom:48px}
+  section{padding:52px 0}
+  .plano{padding:24px 20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/pacientes.html"><span aria-hidden="true">🌿</span> Sanova</a>
+      <a class="entrar" href="/">Já tenho conta</a>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Para quem está em tratamento com GLP-1</p>
+        <h1>A receita diz a dose. O dia a dia do tratamento é com você.</h1>
+        <p class="lead">O Sanova organiza no celular o que acontece entre as consultas: doses, peso, proteína, água, sintomas. E monta o resumo para você levar ao seu médico.</p>
+        <div class="cta-row">
+          <a class="btn" href="/?criar=1" data-cta="hero">Começar grátis por 7 dias</a>
+          <span class="cta-note">Sem cartão. Depois, R$ 19,90 por mês.</span>
+        </div>
+      </div>
+      <div>
+        <div class="phone"><img src="/img/paciente-painel.jpg" width="640" height="1113" alt="Tela inicial do Sanova com peso, próxima dose, proteína do dia e anéis de água, calorias e treino."></div>
+        <p class="demo-tag">Tela real do aplicativo, com dados fictícios.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">O dia a dia</p>
+      <h2>Entre uma consulta e outra, muita coisa fica na memória.</h2>
+    </div>
+    <div class="gap">
+      <div><h3>"Qual foi o dia da última dose?"</h3><p>O Sanova guarda cada aplicação e mostra quando é a próxima. Você não precisa contar nos dedos.</p></div>
+      <div><h3>"Será que estou comendo o suficiente?"</h3><p>Com menos fome, é fácil comer pouco demais. O app soma a proteína e as calorias do dia e compara com a sua meta.</p></div>
+      <div><h3>"O que eu ia contar ao médico?"</h3><p>Náusea, cansaço, dias difíceis. Você registra na hora e leva o resumo pronto para a consulta.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="como">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Como funciona</p>
+      <h2>Menos de um minuto por dia.</h2>
+    </div>
+    <ol class="passos">
+      <li><h3>Você cria sua conta</h3><p>Só e-mail e senha. O aplicativo abre no navegador e pode ficar como ícone na tela do celular.</p></li>
+      <li><h3>Faz o check-in do dia</h3><p>Registra a refeição por foto, voz ou texto, a água, o treino e como está se sentindo.</p></li>
+      <li><h3>Acompanha e compartilha</h3><p>Vê sua evolução e, se quiser, autoriza o seu médico ou nutricionista a acompanhar seus registros.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">O que tem dentro</p>
+      <h2>Tudo do tratamento em um só lugar.</h2>
+    </div>
+    <div class="limites">
+      <div><h3>Doses e estoque</h3><p>Dia da próxima aplicação, histórico e aviso para comprar antes de acabar.</p></div>
+      <div><h3>Proteína, água e calorias</h3><p>Metas calculadas para você e o quanto já fez hoje, em quatro anéis.</p></div>
+      <div><h3>Peso e evolução</h3><p>Gráfico desde o início do tratamento, com a média móvel de 7 dias.</p></div>
+      <div><h3>Sintomas e resumo</h3><p>Registro do que você sentiu e um resumo organizado para mostrar na consulta.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="preco" id="preco">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Preço</p>
+      <h2>Teste antes. Pague só se gostar.</h2>
+      <p>Os 7 primeiros dias são grátis e não pedem cartão. Se o seu médico ou nutricionista usa o Sanova Pro, você não paga: basta digitar o código dele.</p>
+    </div>
+    <div class="plano">
+      <div>
+        <div class="valor">R$ 19,90 <small>por mês</small></div>
+        <p class="teste">ou R$ 199 por ano</p>
+      </div>
+      <div>
+        <ul>
+          <li>7 dias grátis, sem cartão.</li>
+          <li>Aplicativo completo, sem anúncios.</li>
+          <li>Pagamento pelo Mercado Pago.</li>
+          <li>Cancele quando quiser.</li>
+        </ul>
+        <a class="btn" href="/?criar=1" data-cta="preco">Começar o teste grátis</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Limites</p>
+      <h2>O que o Sanova faz, e o que ele não faz.</h2>
+    </div>
+    <div class="limites">
+      <div><h3>Organiza e lembra</h3><p>Reúne seus registros e mostra como está o seu dia em relação às suas metas.</p></div>
+      <div><h3>Não receita nem ajusta dose</h3><p>Medicamento, dose e conduta são decisões do seu médico. O Sanova não substitui a consulta.</p></div>
+      <div><h3>Não promete resultado</h3><p>O aplicativo ajuda você a acompanhar o tratamento. O resultado depende do tratamento e do acompanhamento médico.</p></div>
+      <div><h3>Seus dados são seus</h3><p>Só vê seus registros quem você autorizar, e você pode desfazer a autorização quando quiser.</p></div>
+    </div>
+    <p class="aviso"><strong>Importante:</strong> o Sanova pode sinalizar, mas não substitui o monitoramento clínico. Ausência de alerta não significa ausência de risco. Em caso de sintoma forte ou persistente, procure o seu médico.</p>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Perguntas frequentes</p>
+      <h2>Antes de começar</h2>
+    </div>
+    <details><summary>Preciso baixar na loja de aplicativos?</summary><p>Não. O Sanova abre no navegador do celular. Depois de entrar, o próprio navegador oferece "Adicionar à tela inicial" e ele passa a funcionar como um aplicativo.</p></details>
+    <details><summary>Como funciona o teste grátis?</summary><p>Você cria a conta e usa tudo por 7 dias. Não pedimos cartão. No fim do teste, você escolhe se quer assinar.</p></details>
+    <details><summary>Quanto custa depois?</summary><p>R$ 19,90 por mês ou R$ 199 por ano, pelo Mercado Pago. Você cancela quando quiser.</p></details>
+    <details><summary>Serve para qualquer medicamento da classe?</summary><p>Sim. Você informa o medicamento e o esquema que o seu médico prescreveu, de aplicação semanal ou diária.</p></details>
+    <details><summary>O meu médico precisa usar o Sanova?</summary><p>Não. Você pode usar sozinho e levar o resumo à consulta. Se ele usar o Sanova Pro, você digita o código dele e ele acompanha seus registros.</p></details>
+    <details><summary>Onde ficam os meus dados?</summary><p>Em servidores com acesso restrito à sua conta. Os detalhes estão na <a href="/privacidade.html">política de privacidade</a>.</p></details>
+  </div>
+</section>
+
+<section class="fim">
+  <div class="wrap">
+    <h2>Comece hoje e leve o resumo na próxima consulta.</h2>
+    <p>Criar a conta leva menos de um minuto.</p>
+    <a class="btn" href="/?criar=1" data-cta="fim">Começar grátis por 7 dias</a>
+    <span class="cta-note">Sem cartão. Depois, R$ 19,90 por mês.</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Sanova é um produto da MEDFAST Serviços Médicos Ltda · CNPJ 45.051.037/0001-87</span>
+    <span><a href="/privacidade.html">Privacidade</a> · <a href="mailto:contatosanovaapp@gmail.com">Contato</a> · <a href="/medicos.html">Sou profissional de saúde</a></span>
+  </div>
+</footer>
+
+<script>
+/* Leva os parâmetros do anúncio (utm_*) junto para o aplicativo, que já sabe
+   guardá-los. Nenhum dado pessoal. */
+(function(){
+  try{
+    var q = new URLSearchParams(location.search), leva = new URLSearchParams();
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
+      var v = q.get(k); if(v) leva.set(k, String(v).slice(0,80));
+    });
+    document.querySelectorAll('a[data-cta]').forEach(function(a){
+      var p = new URLSearchParams(leva); p.set('criar','1');
+      if(!p.get('utm_content')) p.set('utm_content', a.getAttribute('data-cta'));
+      a.setAttribute('href', '/?' + p.toString());
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
