@@ -3508,7 +3508,7 @@ try{
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;flex-direction:column;gap:8px;position:sticky;bottom:-24px;margin:0 -24px -24px;padding:12px 24px 20px;background:#06281a;border-top:1px solid rgba(187,247,208,.15);border-radius:0 0 18px 18px">
         <button onclick="aceitarTermo()" style="width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-family:var(--ss);font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(34,197,94,.3)">✓ Aceito e entendi as limitações</button>
         <button onclick="recusarTermo()" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.55);font-family:var(--ss);font-size:12px;font-weight:600;cursor:pointer">Não concordo / não vou usar</button>
       </div>
@@ -6675,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.90';
+var SANOVA_VERSION = '3.10.91';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -7502,6 +7502,8 @@ function abrirPoliticaPrivacidade(){
   var ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
   ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  // v3.10.91: aberto de dentro do termo de aceite (z-index 99999), fica por cima dele.
+  try{ var _t = document.getElementById('termoUsoOv'); if(_t && _t.style.display === 'flex') ov.style.zIndex = '100001'; }catch(e){}
   ov.innerHTML = '<div style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;background:linear-gradient(158deg,#041b0d 0%,#0a3a20 52%,#052413 100%);border-radius:18px;padding:22px;border:1.5px solid rgba(187,247,208,.25)" onclick="event.stopPropagation()">' +
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">🔒</div>' +
@@ -7581,6 +7583,8 @@ function abrirTermosUso(){
   var ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
   ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  // v3.10.91: aberto de dentro do termo de aceite (z-index 99999), fica por cima dele.
+  try{ var _t = document.getElementById('termoUsoOv'); if(_t && _t.style.display === 'flex') ov.style.zIndex = '100001'; }catch(e){}
   ov.innerHTML = '<div style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;background:linear-gradient(158deg,#041b0d 0%,#0a3a20 52%,#052413 100%);border-radius:18px;padding:22px;border:1.5px solid rgba(187,247,208,.25)" onclick="event.stopPropagation()">' +
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">📋</div>' +
@@ -9327,7 +9331,7 @@ function anaStep5B(){
         anaMsg('usr','Escolher data');
         anaDate(function(dt){
           ANA.data.ultima=dt;ANA.data.inicio=ANA.data.inicio||dt;
-          anaMsg('usr','Última dose: '+dt);
+          anaMsg('usr','Última dose: '+dataBR(dt));
           setTimeout(function(){anaStep6B();},200);
         });
       }
@@ -9343,7 +9347,7 @@ function anaStep6B(){
       ANA.data.inicio=d;
       var sem=Math.max(1,Math.floor((Date.now()-new Date(d+'T12:00:00').getTime())/(7*24*3600*1000)));
       ANA.data.semana=sem;
-      anaMsg('usr','Comecei em '+d);
+      anaMsg('usr','Comecei em '+dataBR(d));
       anaMsg('bot','<strong>'+sem+' semanas</strong> de tratamento. '+
         (sem<=4?'Você está na fase de adaptação. O corpo ainda está se ajustando à medicação.':
         sem<=8?'Fase onde a saciedade começa a se estabelecer de forma consistente.':
@@ -9647,6 +9651,9 @@ function anaAbrir(){
   // v3.1.14: anamnese completa, limpar progresso intermediário do sessionStorage
   if(typeof _anaLimpar === 'function') _anaLimpar();
   if(ANA.data.ultima) S.caneta.ultima=ANA.data.ultima;
+  // v3.10.91: o dia da aplicação nasce do dia da última dose (antes ficava segunda
+  // para todo mundo, e os cartões de "dia da aplicação" discordavam da próxima dose).
+  try{ if(ANA.data.ultima){ var _ds = new Date(ANA.data.ultima+'T12:00:00').getDay(); if(!isNaN(_ds)) S.caneta.diaSem = _ds; } }catch(e){}
 
   // 2. Persistir no localStorage ANTES de qualquer coisa
   localStorage.setItem('sanova_ativo','1');
@@ -9691,7 +9698,7 @@ function anaAbrir(){
     if(el('cUlt'))  el('cUlt').value=S.caneta.ultima||'';
     if(el('cHora')) el('cHora').value=S.caneta.horario||'08:00';
     if(typeof atualizarStatusLembretes==='function') atualizarStatusLembretes();
-    if(el('cDia'))  el('cDia').value=String(S.caneta.diaSem||1);
+    if(el('cDia'))  el('cDia').value=String(S.caneta.diaSem==null?1:S.caneta.diaSem);
   }
 
   go('dashboard');
@@ -10196,7 +10203,12 @@ function verificarTermoUso(){
     if(aceito){
       var data = JSON.parse(aceito);
       // Termo válido se aceito + versão atual
-      if(data.versao === '3.1.23' && data.timestamp) return true;
+      // v3.10.91: aceite e por conta. Outra pessoa que entra no mesmo aparelho
+      // ve o termo de novo (aceites antigos, sem conta gravada, continuam valendo).
+      var uidAgora = null;
+      try{ var _u = (typeof window.SanovaUser === 'function') ? window.SanovaUser() : null; uidAgora = _u && _u.id; }catch(e){}
+      var outraConta = !!(data.uid && uidAgora && data.uid !== uidAgora);
+      if(data.versao === '3.1.23' && data.timestamp && !outraConta) return true;
     }
   }catch(e){}
 
@@ -10209,10 +10221,17 @@ function verificarTermoUso(){
   return false;
 }
 
+// v3.10.91: o termo aparece assim que a pessoa entra, antes de preencher
+// qualquer coisa. Antes so aparecia ao registrar a primeira dose.
+window.addEventListener('sanova:logado', function(){
+  try{ if(!document.body.classList.contains('spectator-mode')) verificarTermoUso(); }catch(e){}
+});
+
 function aceitarTermo(){
   try{
     localStorage.setItem('sanova_termo_aceito', JSON.stringify({
       versao: '3.1.23',
+      uid: (function(){ try{ var u = (typeof window.SanovaUser === 'function') ? window.SanovaUser() : null; return (u && u.id) || null; }catch(e){ return null; } })(),
       timestamp: new Date().toISOString(),
       userAgent: (navigator && navigator.userAgent) ? navigator.userAgent.substring(0,100) : 'unknown'
     }));
@@ -16053,7 +16072,7 @@ function render(){
     el('cFreq').value=S.caneta.freq||'semanal';
     el('cIni').value=S.caneta.inicio||'';
     el('cUlt').value=S.caneta.ultima||'';
-    el('cDia').value=String(S.caneta.diaSem||1);
+    el('cDia').value=String(S.caneta.diaSem==null?1:S.caneta.diaSem);
     el('cObs').value=S.caneta.obs||'';
   }
   // TENDÊNCIA SEMANAL — substitui o gráfico
@@ -20725,7 +20744,7 @@ function renderAneisDia(){
     var dt=new Date(); dt.setDate(dt.getDate()-i);
     var ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
     var e=(S.daily||[]).find(function(x){return x.date===ds;});
-    if(e && e.exercicio) treinos++;
+    if(e && e.exercicio && e.exercicio !== 'nao') treinos++; // v3.10.91: 'Não treinei' não conta
   }
   _anel('anelTreinoRing','anelTreinoVal', treinos/3*100, '#8a6ad8', treinos+'/3');
 }
@@ -23033,7 +23052,7 @@ function renderRelatorio(){
   if(diasComCheckin === 0){
     protFrase = 'Sem registros essa semana';
   } else {
-    protFrase = 'Bateu meta em <strong>'+protBatidos+'</strong> dos <strong>'+diasComCheckin+'</strong> dias registrados';
+    protFrase = 'Chegou a 80% ou mais da meta em <strong>'+protBatidos+'</strong> dos <strong>'+diasComCheckin+'</strong> dias registrados';
     if(protMed > 0){
       var deltaProt = protMeta - protMed;
       if(deltaProt > 5){
@@ -23075,7 +23094,7 @@ function renderRelatorio(){
   if(diasComCheckin === 0){
     aguaFrase = 'Sem registros essa semana';
   } else {
-    aguaFrase = 'Bateu meta em <strong>'+aguaBatidos+'</strong> dos <strong>'+diasComCheckin+'</strong> dias registrados';
+    aguaFrase = 'Chegou a 80% ou mais da meta em <strong>'+aguaBatidos+'</strong> dos <strong>'+diasComCheckin+'</strong> dias registrados';
     if(aguaMed > 0){
       var deltaAgua = aguaMeta - aguaMed;
       if(deltaAgua > 200){
