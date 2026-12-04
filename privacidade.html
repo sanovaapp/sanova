@@ -42,7 +42,7 @@ a{color:var(--accent2)}
   </header>
 
   <h1>Política de Privacidade</h1>
-  <div class="subtitle">Última atualização: 12 de junho de 2026 · Versão 2 (inclui compartilhamento profissional)</div>
+  <div class="subtitle">Última atualização: 4 de dezembro de 2026 · Versão 3 (operador MEDFAST e analytics PostHog)</div>
 
   <div class="note">
     <strong>Em uma frase:</strong> o Sanova guarda seus dados pra você poder usar o app. Não vendemos, não cedemos a terceiros sem sua autorização explícita, e você pode apagar tudo a qualquer momento.
@@ -55,8 +55,9 @@ a{color:var(--accent2)}
     <a href="#compart">3. Compartilhamento profissional (LGPD)</a>
     <a href="#guarda">4. Onde guardamos e por quanto tempo</a>
     <a href="#direitos">5. Seus direitos (LGPD)</a>
-    <a href="#seg">6. Segurança</a>
-    <a href="#contato">7. Contato</a>
+    <a href="#analytics">6. Analytics e melhoria do app</a>
+    <a href="#seg">7. Segurança</a>
+    <a href="#contato">8. Contato</a>
   </div>
 
   <h2 id="dados">1. Quais dados coletamos</h2>
@@ -124,7 +125,11 @@ a{color:var(--accent2)}
     <li><strong>Informação</strong> sobre com quem compartilhamos — resposta nesta página (só com profissionais que você autorizou explicitamente)</li>
   </ul>
 
-  <h2 id="seg">6. Segurança</h2>
+  <h2 id="analytics">6. Analytics e melhoria do app</h2>
+  <p>Usamos o <strong>PostHog</strong> (servidor na Europa) para entender como o app é usado e priorizar melhorias. Isso inclui eventos de uso (telas visitadas e funções que você aciona) e <strong>gravações de sessão</strong>. Campos sensíveis (e-mail, senha, peso, sintomas, notas e os textos da tela) aparecem mascarados nessas gravações. Não capturamos cliques automaticamente: só medimos o que o app registra de propósito. Não usamos isso para anúncios.</p>
+  <p>A captura respeita o sinal Não Rastrear do navegador, e você pode desligar em <em>Mais → Privacidade → Compartilhamento de uso</em>, sem prejuízo ao funcionamento do app.</p>
+
+  <h2 id="seg">7. Segurança</h2>
   <ul>
     <li>Senhas nunca são guardadas em texto — você entra por link mágico (sem senha) ou senha hasheada bcrypt no Supabase Auth</li>
     <li>Comunicação 100% HTTPS</li>
@@ -132,14 +137,14 @@ a{color:var(--accent2)}
     <li>O painel profissional usa autenticação separada (JWT) — profissional nunca vê dados de pacientes que não autorizaram</li>
   </ul>
 
-  <h2 id="contato">7. Contato</h2>
+  <h2 id="contato">8. Contato</h2>
   <p>Encarregado de dados (LGPD): <strong>Bruno Ambrózio</strong></p>
   <p>Email: <a href="mailto:contatosanovaapp@gmail.com">contatosanovaapp@gmail.com</a></p>
   <p>Para apagar sua conta ou exercer qualquer direito desta política, mande email com seu pedido. Respondemos em até 7 dias.</p>
   <p>Para o passo a passo detalhado de exclusão de conta ou de categorias específicas de dados, veja a página <a href="exclusao.html">Exclusão de Conta e Dados</a>.</p>
 
   <div class="footer-note">
-    Sanova é um serviço operado por Bruno Ambrózio (pessoa física, MEI em processo). Não substitui acompanhamento médico. O conteúdo do app tem caráter educacional e de organização pessoal.<br><br>
+    Sanova é um serviço operado por MEDFAST Serviços Médicos Ltda, CNPJ 45.051.037/0001-87. Não substitui acompanhamento médico. O conteúdo do app tem caráter educacional e de organização pessoal.<br><br>
     <a href="index.html">← App</a> · <a href="termos.html">Termos de uso</a>
   </div>
 </main>
