@@ -6675,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.89';
+var SANOVA_VERSION = '3.10.90';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -7506,7 +7506,7 @@ function abrirPoliticaPrivacidade(){
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">🔒</div>' +
       '<div style="font-size:18px;font-weight:700;color:#fff;font-family:var(--fd);letter-spacing:-.02em">Política de Privacidade</div>' +
-      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 02/06/2026 · Versão 1.2</div>' +
+      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 04/12/2026 · Versão 1.3</div>' +
     '</div>' +
     '<div style="font-size:13px;color:rgba(255,255,255,.92);line-height:1.65">' +
 
@@ -7515,7 +7515,7 @@ function abrirPoliticaPrivacidade(){
       '</div>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">1. Quem somos</div>' +
-      '<p style="margin:0 0 14px 0">O Sanova é um aplicativo educativo desenvolvido para auxiliar pacientes em tratamento com GLP-1 (Tirzepatida, Semaglutida, Liraglutida). Operamos como pessoa física no Brasil. Esta política está em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018 - LGPD).</p>' +
+      '<p style="margin:0 0 14px 0">O Sanova é um aplicativo educativo desenvolvido para auxiliar pacientes em tratamento com GLP-1 (Tirzepatida, Semaglutida, Liraglutida). É operado por MEDFAST Serviços Médicos Ltda, CNPJ 45.051.037/0001-87. Esta política está em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018 - LGPD).</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">2. Quais dados coletamos</div>' +
       '<p style="margin:0 0 8px 0">Coletamos os dados que <strong style="color:#fff">você mesmo informa</strong>:</p>' +
@@ -7549,8 +7549,8 @@ function abrirPoliticaPrivacidade(){
         '<li style="margin-bottom:3px"><strong style="color:#fff">Revogar consentimento</strong> a qualquer momento</li>' +
       '</ul>' +
 
-      '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">6. Cookies e rastreamento</div>' +
-      '<p style="margin:0 0 14px 0">Não usamos cookies de rastreamento, analytics ou anúncios. Não coletamos dados de navegação. Não há tracking pixels.</p>' +
+      '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">6. Analytics e melhoria do app</div>' +
+      '<p style="margin:0 0 14px 0">Usamos o <strong style="color:#fff">PostHog</strong> (servidor na Europa) para entender como o app é usado e priorizar melhorias. Isso inclui eventos de uso (telas visitadas e funções que você aciona) e <strong style="color:#fff">gravações de sessão</strong>. Campos sensíveis (e-mail, senha, peso, sintomas, notas e os textos da tela) aparecem mascarados nessas gravações. Não capturamos cliques automaticamente: só medimos o que o app registra de propósito. Não usamos isso para anúncios. A captura respeita o sinal Não Rastrear do navegador, e você pode desligar em <strong style="color:#fff">Mais → Privacidade → Compartilhamento de uso</strong>.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">7. Menores de idade</div>' +
       '<p style="margin:0 0 14px 0">O Sanova é destinado a maiores de 18 anos. Tratamento com GLP-1 em menores requer acompanhamento médico próximo que vai além do que um app educativo oferece.</p>' +
@@ -7585,7 +7585,7 @@ function abrirTermosUso(){
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">📋</div>' +
       '<div style="font-size:18px;font-weight:700;color:#fff;font-family:var(--fd);letter-spacing:-.02em">Termos de Uso</div>' +
-      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 02/06/2026 · Versão 1.2</div>' +
+      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 04/12/2026 · Versão 1.3</div>' +
     '</div>' +
     '<div style="font-size:13px;color:rgba(255,255,255,.92);line-height:1.65">' +
 
@@ -7594,7 +7594,7 @@ function abrirTermosUso(){
       '</div>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">1. Natureza do serviço</div>' +
-      '<p style="margin:0 0 14px 0">O Sanova é um <strong style="color:#fff">aplicativo educativo de auto-acompanhamento</strong> para pacientes em tratamento com GLP-1. <strong style="color:#fff">Não é dispositivo médico</strong> regulamentado pela ANVISA, não é serviço de saúde, não é telemedicina. Para informações oficiais sobre cada medicamento, oferecemos acesso direto às bulas no Bulário Eletrônico ANVISA (em "Aprender → Bulas Oficiais").</p>' +
+      '<p style="margin:0 0 14px 0">O Sanova é um <strong style="color:#fff">aplicativo educativo de auto-acompanhamento</strong> para pacientes em tratamento com GLP-1. É operado por <strong style="color:#fff">MEDFAST Serviços Médicos Ltda, CNPJ 45.051.037/0001-87</strong>. <strong style="color:#fff">Não é dispositivo médico</strong> regulamentado pela ANVISA, não é serviço de saúde, não é telemedicina. Para informações oficiais sobre cada medicamento, oferecemos acesso direto às bulas no Bulário Eletrônico ANVISA (em "Aprender → Bulas Oficiais").</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">2. Idade mínima e responsabilidade legal</div>' +
       '<ul style="margin:0 0 14px 20px;padding:0;line-height:1.75">' +
@@ -7623,10 +7623,10 @@ function abrirTermosUso(){
       '</ul>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">5. Limitação de responsabilidade</div>' +
-      '<p style="margin:0 0 14px 0">As informações educativas do Sanova são baseadas em bulas oficiais e literatura científica, mas <strong style="color:#fff">podem conter imprecisões, ficar desatualizadas ou não se aplicar à sua situação específica</strong>. O desenvolvedor do Sanova não se responsabiliza por decisões clínicas tomadas com base apenas no app, nem por consequências de uso indevido (alteração de dose sem orientação médica, etc.).</p>' +
+      '<p style="margin:0 0 14px 0">As informações educativas do Sanova são baseadas em bulas oficiais e literatura científica, mas <strong style="color:#fff">podem conter imprecisões, ficar desatualizadas ou não se aplicar à sua situação específica</strong>. A MEDFAST Serviços Médicos Ltda não se responsabiliza por decisões clínicas tomadas com base apenas no app, nem por consequências de uso indevido (alteração de dose sem orientação médica, etc.).</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">6. Propriedade intelectual</div>' +
-      '<p style="margin:0 0 14px 0">O código, design, conteúdo educativo e marca do Sanova são protegidos por direito autoral (Lei 9.610/98). É <strong style="color:#fff">vedada a reprodução, modificação, distribuição ou uso comercial</strong> sem autorização expressa do desenvolvedor.</p>' +
+      '<p style="margin:0 0 14px 0">O código, design, conteúdo educativo e marca do Sanova são protegidos por direito autoral (Lei 9.610/98). É <strong style="color:#fff">vedada a reprodução, modificação, distribuição ou uso comercial</strong> sem autorização expressa da MEDFAST Serviços Médicos Ltda.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">7. Assinatura e pagamento</div>' +
       '<p style="margin:0 0 8px 0">O Sanova oferece um <strong style="color:#fff">período gratuito de 7 dias</strong> com acesso completo, sem necessidade de cadastro de cartão. Após o período, o uso de funcionalidades pagas (IA de prato, calculadora de UI de insulina, relatório PDF para o médico) requer assinatura.</p>' +
@@ -7652,13 +7652,13 @@ function abrirTermosUso(){
         '<li style="margin-bottom:3px">Data da próxima cobrança</li>' +
         '<li style="margin-bottom:3px">Identificadores opacos da transação (para auditoria)</li>' +
       '</ul>' +
-      '<p style="margin:0 0 14px 0">Número de cartão, CVV, validade e demais dados financeiros <strong style="color:#fff">nunca tocam servidores do Sanova</strong>. Você pode exercer seus direitos LGPD a qualquer momento (acesso, correção, exclusão, portabilidade) escrevendo ao desenvolvedor pelo email de contato.</p>' +
+      '<p style="margin:0 0 14px 0">Número de cartão, CVV, validade e demais dados financeiros <strong style="color:#fff">nunca tocam servidores do Sanova</strong>. Você pode exercer seus direitos LGPD a qualquer momento (acesso, correção, exclusão, portabilidade) escrevendo à MEDFAST Serviços Médicos Ltda pelo email de contato.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">9.1 Analytics e melhoria contínua (v3.9.3)</div>' +
       '<p style="margin:0 0 8px 0">Para entender como o app é utilizado e priorizar melhorias, o Sanova usa o <strong style="color:#fff">PostHog</strong> (ferramenta de analytics, servidor em região europeia, em conformidade com GDPR/LGPD). Capturamos:</p>' +
       '<ul style="margin:0 0 10px 20px;padding:0;line-height:1.75">' +
-        '<li style="margin-bottom:3px"><strong style="color:#fff">Eventos anônimos de navegação</strong> (telas visitadas, funções acionadas, conversão do funil de assinatura)</li>' +
-        '<li style="margin-bottom:3px"><strong style="color:#fff">Gravações de sessão com todos os campos sensíveis mascarados</strong> — e-mail, senha, peso, sintomas, notas e qualquer dado clínico aparecem como blocos cinza no replay. Isso permite identificar pontos confusos da interface sem expor seu conteúdo</li>' +
+        '<li style="margin-bottom:3px"><strong style="color:#fff">Eventos de uso</strong> (telas visitadas, funções acionadas, conversão do funil de assinatura). Depois do login, esses eventos podem ser associados à sua conta pelo identificador, sem enviar o e-mail</li>' +
+        '<li style="margin-bottom:3px"><strong style="color:#fff">Gravações de sessão com campos e textos mascarados</strong>: e-mail, senha, peso, sintomas, notas e os textos da tela aparecem ocultos no replay. Isso permite identificar pontos confusos da interface sem expor seu conteúdo</li>' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Origem do cadastro</strong> via parâmetros UTM da URL (de qual link você chegou ao app)</li>' +
       '</ul>' +
       '<p style="margin:0 0 14px 0">A captura <strong style="color:#fff">respeita o sinal Do Not Track</strong> do seu navegador. Você também pode desativar a coleta a qualquer momento em <strong style="color:#fff">Mais → Privacidade → Compartilhamento de uso</strong> sem prejuízo ao funcionamento do app.</p>' +
@@ -7670,7 +7670,7 @@ function abrirTermosUso(){
       '<p style="margin:0 0 14px 0">Você pode parar de usar o Sanova a qualquer momento. Para apagar seus dados: <strong style="color:#fff">Mais → Perfil → Apagar todos os dados</strong>. Após apagados, os dados são perdidos definitivamente (não há cópia em servidor). Cancelar assinatura paga não apaga dados — só interrompe cobrança e acesso pago.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">12. Foro</div>' +
-      '<p style="margin:0 0 14px 0">Eventuais disputas serão resolvidas no foro do domicílio do desenvolvedor, no Brasil, conforme legislação brasileira aplicável (CDC, LGPD, Marco Civil da Internet).</p>' +
+      '<p style="margin:0 0 14px 0">Eventuais disputas serão resolvidas no foro da sede da MEDFAST Serviços Médicos Ltda, no Brasil, conforme legislação brasileira aplicável (CDC, LGPD, Marco Civil da Internet).</p>' +
 
     '</div>' +
     '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="width:100%;padding:12px;border-radius:11px;border:1.5px solid rgba(187,247,208,.4);background:rgba(187,247,208,.08);color:#bbf7d0;font-family:var(--ss);font-size:14px;font-weight:700;cursor:pointer;margin-top:6px">Entendi</button>' +
@@ -7686,7 +7686,7 @@ function abrirTermosUso(){
 /* ══════════════════════════════════════════════════════════════════════════
    v3.9.3 — COMPARTILHAMENTO DE USO (opt-out de analytics)
    Modal de privacidade: paciente liga/desliga a captura do PostHog.
-   Cumprimento do compromisso descrito na cláusula 9.1 dos Termos v1.2.
+   Cumprimento do compromisso descrito na cláusula 9.1 dos Termos v1.3.
    ══════════════════════════════════════════════════════════════════════════ */
 function abrirCompartilhamentoUso(){
   var optOut = !!(S && S.profile && S.profile.analyticsOptOut === true);
