@@ -7,7 +7,7 @@
    remover cache antigo. Sem isso, paciente vê HTML antigo.
    ═══════════════════════════════════════════════════════════════════ */
 
-const VERSION = 'sanova-v3.10.89';
+const VERSION = 'sanova-v3.10.90';
 const ASSETS = [
   './',
   './index.html',
