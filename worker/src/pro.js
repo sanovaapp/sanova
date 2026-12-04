@@ -90,6 +90,15 @@ async function requirePro(request, env, origin) {
 // Um paciente real que por engano se vincule ao SAN-DEMO NAO passa na 2.
 const DEMO_PRO_INVITE = 'SAN-DEMO';
 const DEMO_PACIENTES = ['demo@sanova.app', 'joao.demo@sanova.app', 'carla.demo@sanova.app'];
+// v1.37.1: o profissional nunca recebe o e-mail do paciente (a politica de
+// privacidade promete isso). Paciente sem nome no perfil ganha rotulo neutro.
+export function rotuloPaciente(nome, patientUserId) {
+  const n = typeof nome === 'string' ? nome.trim() : '';
+  if (n) return n;
+  const curto = typeof patientUserId === 'string' ? patientUserId.slice(0, 4).toUpperCase() : '';
+  return curto ? 'Paciente sem nome (' + curto + ')' : 'Paciente sem nome';
+}
+
 export function ehPacienteDemo(email) {
   return typeof email === 'string' && DEMO_PACIENTES.includes(email.trim().toLowerCase());
 }
@@ -446,7 +455,7 @@ export async function handleProPatients(request, env, origin) {
     if (!S) {
       pacientes.push({
         link_id: link.id,
-        nome: email || '—',
+        nome: rotuloPaciente(null, link.patient_user_id),
         estado_pm: 'aguardando',
         inativo: true,
         dias_sem_registro: null,
@@ -458,7 +467,7 @@ export async function handleProPatients(request, env, origin) {
     pacientes.push({
       link_id: link.id,
       demo: demo || undefined,
-      nome: r.nome || email || '—',
+      nome: rotuloPaciente(r.nome, link.patient_user_id),
       estado_pm: estado.estado,
       medicamento: r.medicamento,
       ultima_dose_ha_dias: r.ultima_dose_ha_dias,
@@ -528,7 +537,7 @@ export async function handleProPatient(request, env, origin) {
   const { S, email } = await _carregaPaciente(link.patient_user_id, env);
   if (!S) {
     return jsonResponse({
-      ok: true, paciente: { nome: email, estado_pm: 'aguardando' },
+      ok: true, paciente: { nome: rotuloPaciente(null, link.patient_user_id), estado_pm: 'aguardando' },
       detalhe: null, consentido_em: link.consented_at,
     }, 200, origin, env);
   }
@@ -550,7 +559,7 @@ export async function handleProPatient(request, env, origin) {
     ok: true,
     consentido_em: link.consented_at,
     paciente: {
-      nome: r7.nome || email,
+      nome: rotuloPaciente(r7.nome, link.patient_user_id),
       medicamento: r7.medicamento,
       ultima_dose_ha_dias: r7.ultima_dose_ha_dias,
     },
@@ -697,24 +706,11 @@ export async function handleSpectatorState(request, env, origin) {
     }, 200, origin, env);
   }
 
-  // Email pra contexto (header do espelho)
-  let email = null;
-  try {
-    const u = await fetch(SUPABASE_URL + '/auth/v1/admin/users/' + link.patient_user_id, {
-      headers: svcHeaders(env),
-    });
-    if (u.ok) {
-      const ud = await u.json().catch(() => null);
-      email = ud && ud.email ? ud.email : null;
-    }
-  } catch {}
-
   return jsonResponse({
     ok: true,
     paciente: {
       user_id_curto: link.patient_user_id.slice(0, 8) + '...',
-      email,
-      nome: (row.state.profile && (row.state.profile.name || row.state.profile.nome)) || null,
+      nome: rotuloPaciente(row.state.profile && (row.state.profile.name || row.state.profile.nome), link.patient_user_id),
     },
     pro: { nome: ctx.pro.nome, titulo_exibido: ctx.pro.titulo_exibido, foto_url: ctx.pro.foto_url },
     vinculo: {
