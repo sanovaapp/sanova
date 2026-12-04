@@ -6113,7 +6113,7 @@ try{
           <button class="exp-btn" onclick="toggleExp('ePMin',this)">O que é? <span class="exp-arr">▾</span></button>
           <div class="exp-box" id="ePMin"><strong>Proteína = nutriente, NÃO o peso do alimento.</strong> "100g de proteína" não é "100g de bife".<br><br><strong>📚 Equivalências reais:</strong><br>• Bife magro 100g = ~26g de proteína<br>• Frango grelhado 100g = ~31g<br>• Ovo inteiro = ~6g por unidade<br>• Iogurte grego 100g = ~10g<br>• Whey scoop 30g = ~24g<br><br>Para bater 100g de proteína no dia, você precisa de ~320g de frango OU combinação (2 ovos + 200g frango + 1 iogurte + 1 whey ≈ 108g).</div>
         </div>
-        <div class="kb"><div class="kl">Proteína ideal</div><div class="kv" id="kPIdeal">—</div><div class="kh">1,8–2,2g/kg</div></div>
+        <div class="kb"><div class="kl">Proteína ideal</div><div class="kv" id="kPIdeal">—</div><div class="kh">10% a 25% acima da meta</div></div>
       </div>
     </div>
   </div>  <div id="dietAccCard" style="display:none;border-radius:14px;overflow:hidden;margin-bottom:10px;border:1px solid var(--cream3)">
@@ -6675,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.91';
+var SANOVA_VERSION = '3.10.92';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -8448,11 +8448,11 @@ var WBX={Sedentário:0,Leve:200,Moderada:400,Alta:700};
 // não peso corporal. Sem isso o nutrólogo faz a conta 93×1,8 e o número não bate.
 var OBJETIVOS = {
   emagrecer:   { protMin: 1.8, calMult: 0.80, icon: '🔥', label: 'Emagrecer',
-                 desc: 'Perder gordura mantendo músculo', detail: '1,8 g proteína / kg de massa magra · meta calórica enxuta' },
+                 desc: 'Perder gordura mantendo músculo', detail: 'a partir de 1,8 g proteína / kg de massa magra · meta calórica enxuta' },
   reconstruir: { protMin: 2.0, calMult: 1.15, icon: '💪', label: 'Reconstruir músculo',
-                 desc: 'Ganhar massa magra após GLP-1', detail: '2,0 g proteína / kg de massa magra · meta calórica generosa' },
+                 desc: 'Ganhar massa magra após GLP-1', detail: 'a partir de 2,0 g proteína / kg de massa magra · meta calórica generosa' },
   manter:      { protMin: 1.8, calMult: 1.00, icon: '⚖️', label: 'Manter peso',
-                 desc: 'Manutenção pós-meta', detail: '1,8 g proteína / kg de massa magra · meta = seu gasto' }
+                 desc: 'Manutenção pós-meta', detail: 'a partir de 1,8 g proteína / kg de massa magra · meta = seu gasto' }
 };
 function getObjetivoAtual(){
   var k = (window.S && S.profile && S.profile.objetivo) || 'emagrecer';
@@ -9436,9 +9436,9 @@ function anaStepObjetivo(cb){
   setTimeout(function(){
     anaMsg('bot','🎯 <strong>Qual seu objetivo agora?</strong><br><br>Isso ajusta sua meta de proteína e calorias. Pode trocar depois no Perfil quando mudar de fase.');
     anaOpts([
-      {ic:'🔥',lb:'Emagrecer',sub:'Perder gordura mantendo músculo (1,8 g/kg de massa magra)',v:'emagrecer'},
-      {ic:'💪',lb:'Reconstruir músculo',sub:'Já está magro/sarcopênico — ganhar massa (2,0 g/kg de massa magra)',v:'reconstruir'},
-      {ic:'⚖️',lb:'Manter peso',sub:'Já chegou na meta — manutenção (1,8 g/kg de massa magra)',v:'manter'}
+      {ic:'🔥',lb:'Emagrecer',sub:'Perder gordura mantendo músculo (a partir de 1,8 g/kg de massa magra)',v:'emagrecer'},
+      {ic:'💪',lb:'Reconstruir músculo',sub:'Já está magro/sarcopênico — ganhar massa (a partir de 2,0 g/kg de massa magra)',v:'reconstruir'},
+      {ic:'⚖️',lb:'Manter peso',sub:'Já chegou na meta — manutenção (a partir de 1,8 g/kg de massa magra)',v:'manter'}
     ],function(v){
       ANA.data.objetivo = v;
       if(typeof _anaSalvar === 'function') _anaSalvar();
@@ -9882,7 +9882,9 @@ function calcMetricsAna(){
   var tmb=calcTMB(sex,age,h,w);var tdee=tmb*(AF[act]||1.35);
   var protCalc=calcProteinaMeta(w,h,sex,age,act);
   var pm=protCalc?protCalc.gramas:Math.round(w*1.6);
-  return{tmb:tmb,get:tdee,tdee:tdee,meta:Math.round((tdee-500)/100)*100,pm:pm,protCalc:protCalc,agua:w*35+(WBX[act]||200)};
+  // v3.10.92: mesma conta do app (antes era "GET - 500" e o número mudava ao sair da anamnese)
+  var _objAna = (ANA.data.objetivo && OBJETIVOS[ANA.data.objetivo]) ? ANA.data.objetivo : 'emagrecer';
+  return{tmb:tmb,get:tdee,tdee:tdee,meta:metaCaloricaDe(tdee,sex,_objAna).meta,pm:pm,protCalc:protCalc,agua:w*35+(WBX[act]||200)};
 }
 function anaProgresso(p){el('anaFill').style.width=p+'%';}
 </script>
@@ -10500,6 +10502,15 @@ function explicarMetaProteica(p){
 
 /* ══ CÁLCULOS ══ */
 function calcTMB(sex,age,h,w){var b=10*w+6.25*h-5*age;return sex==='M'?b+5:b-161;}
+// v3.10.92: conta única da meta calórica. Usada pelo app (calcMetrics) e pela
+// anamnese (calcMetricsAna), para o número ser o mesmo do começo ao fim.
+function metaCaloricaDe(tdee, sexo, objKey){
+  var pisoMin = (sexo === 'M') ? 1500 : 1200;   // pisos fisiológicos (anti-anorexia)
+  var objCfg = OBJETIVOS[objKey] || OBJETIVOS.emagrecer;
+  var calMult = (objCfg && objCfg.calMult) || 1.00;
+  var bruto = tdee * calMult;
+  return { meta: Math.round(Math.max(bruto, pisoMin)), pisoAplicado: bruto < pisoMin, calMult: calMult, pisoMin: pisoMin };
+}
 function calcMetrics(){
   var w=ultimoPeso()||S.profile.weightKg;
   if(!w||!S.profile.age||!S.profile.heightCm) return null;
@@ -10510,19 +10521,18 @@ function calcMetrics(){
   var tmb=calcTMB(S.profile.sex,S.profile.age,S.profile.heightCm,w);
   var tdee=tmb*(AF[S.profile.activityLevel]||1.35);
 
-  // v3.1.41: ARQUITETURA UNIFICADA DE META CALÓRICA (decisão clínica do Dr. Bruno)
+  // META CALÓRICA — FONTE ÚNICA (decisão clínica do Dr. Bruno, 04/12/2026)
   // ============================================================================
-  // Princípio: O Balanço Energético é a fonte de verdade. Meta calórica = GET.
-  // Todos os cards (Pilares, Calorias do Dia, Faixas, Saldo) usam ESTA meta.
-  // Quando paciente registra exercício extra, GET aumenta dinamicamente — e
-  // todos os cards refletem a mudança no mesmo render.
-  //
-  // Filosofia clínica: Em GLP-1, paciente come naturalmente abaixo do GET por
-  // saciedade reduzida. Não precisamos forçar déficit no app — a fisiologia
-  // do GLP-1 já faz isso. Meta = GET é honesta e clinicamente correta.
+  // A meta é UM número só, igual em todas as telas e o dia inteiro:
+  //     meta = max(GET base × multiplicador do objetivo, piso fisiológico)
+  // O exercício do dia NÃO muda a meta. Ele entra como gasto extra no saldo
+  // do dia (getDinamico), que é onde o paciente vê o efeito do treino.
+  // Histórico: de v3.1.41 a v3.10.91 a meta subia com o exercício registrado
+  // (GET dinâmico), e o número mudava de tela para tela no mesmo dia.
+  // A anamnese usa esta mesma conta (metaCaloricaDe), não mais "GET - 500".
   // ============================================================================
 
-  // Buscar exercício extra registrado HOJE (gasto adicional além do GET base)
+  // Exercício extra registrado HOJE (gasto adicional, usado só no saldo)
   var hojeStr = (function(){
     var d = new Date();
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -10530,18 +10540,12 @@ function calcMetrics(){
   var dh = (S.daily||[]).find(function(x){return x.date===hojeStr;});
   var exercExtra = (dh && typeof dh.exercDeficit === 'number') ? dh.exercDeficit : 0;
 
-  // GET dinâmico = GET base + exercício extra do dia
+  // Gasto do dia = GET base + exercício extra (não é a meta)
   var getDinamico = tdee + exercExtra;
 
-  // META = GET DINÂMICO (decisão Bruno: meta única, não há mais "GET - 500")
-  // Piso fisiológico mantido pra segurança (anti-anorexia)
-  var pisoMin = (S.profile.sex === 'M') ? 1500 : 1200;
-  // v3.8.4: ajusta meta pelo objetivo (reconstruir = +5% pra superávit)
   var objKey = (typeof getObjetivoAtual === 'function') ? getObjetivoAtual() : 'emagrecer';
-  var objCfg = OBJETIVOS[objKey] || OBJETIVOS.emagrecer;
-  var calMult = (objCfg && objCfg.calMult) || 1.00;
-  var meta = Math.max(getDinamico * calMult, pisoMin);
-  meta = Math.round(meta);
+  var _mc = metaCaloricaDe(tdee, S.profile.sex, objKey);
+  var meta = _mc.meta;
 
   // v3.1.5: Nova fórmula proteica
   var protCalc=calcProteinaMeta(w,S.profile.heightCm,S.profile.sex,S.profile.age,S.profile.activityLevel);
@@ -10554,14 +10558,14 @@ function calcMetrics(){
     getBase:tdee,                 // Alias semântico: GET sem exercício do dia
     exercExtra:exercExtra,        // Exercício registrado hoje (kcal queimadas)
     getDinamico:getDinamico,      // GET total = GET base + exercício extra
-    meta:meta,                    // META = GET DINÂMICO (fonte única de verdade)
+    meta:meta,                    // META fixa do dia (fonte única; exercício não altera)
     def:0,                        // Déficit não é mais fixo (calculado em saldoDoDia)
     perda:0,                      // Estimativa de perda agora vem do consumo real
     pm:pm,
     pi1:Math.round(pm*1.1),
     pi2:Math.round(pm*1.25),
     protCalc:protCalc,
-    pisoAplicado: (getDinamico * calMult) < pisoMin,  // v3.9.5: flag se piso fisiologico foi acionado APOS aplicar calMult do objetivo (ex: emagrecer 0.80 aciona piso mais cedo)
+    pisoAplicado: _mc.pisoAplicado,  // piso fisiológico acionado depois do multiplicador do objetivo
     agua:w*35+(WBX[S.profile.activityLevel]||200)
   };
 }
@@ -11897,7 +11901,7 @@ function _leituraClinicaDia(M){
   if(protPct > 200 && protHoje > 0){
     tipo = 'ALERTA_DIA';
     narrativa = 'Você passou bem da meta de proteína hoje (' + protPct + '% — ' + Math.round(protHoje) + 'g). Proteína em excesso não vira gordura facilmente, então não é problema isolado. Mas em GLP-1, com saciedade alta, comer tanta proteína costuma deixar pouco espaço pra fibra, fruta e gordura boa.';
-    recomendacao = 'Sua faixa ideal é entre ' + Math.round(protMeta) + 'g e ' + Math.round(protMeta * 1.5) + 'g/dia. Acima disso, raramente traz benefício extra. Amanhã, varia mais.';
+    recomendacao = 'Sua faixa ideal é entre ' + Math.round(protMeta) + 'g e ' + Math.round(protMeta * 1.25) + 'g/dia. Acima disso, raramente traz benefício extra. Amanhã, varia mais.';
   }
   else if(protPct >= 80 && deficit !== null && deficit > 0 && deficit < 600){
     tipo = 'VITORIA_DIA';
@@ -12053,6 +12057,7 @@ function _leituraClinicaSemana(M){
     protecaoMuscular: (function(){
       try{
         if(!M || !jan) return null;
+        if((jan.diasComDados || 0) < 3) return null; // v3.10.92: veredito semanal só com 3 dias de dados
         var kcalMedSem = (jan && typeof jan.kcalMedio === 'number') ? jan.kcalMedio :
           (M.meta && protPctMedio ? Math.round(M.meta * (1 - (deficitMedio || 0) / M.meta)) : null);
         if(!kcalMedSem || kcalMedSem <= 0) return null;
@@ -12184,7 +12189,7 @@ function buildCE(){
       ? (_saldoHoje.deficit > 0 ? 'Saldo: −' + Math.round(_saldoHoje.deficit) + ' kcal hoje'
          : _saldoHoje.deficit < 0 ? 'Saldo: +' + Math.abs(Math.round(_saldoHoje.deficit)) + ' kcal hoje'
          : 'Saldo: zerado')
-      : 'Meta única (GET dinâmico)';
+      : 'Meta fixa do dia';
     kpis.push({l:'Meta calórica',v:Math.round(M.meta)+' kcal',h:_defTxt,c:'ok'});
     var aH=dh&&dh.waterMl?dh.waterMl:0,aP=M.agua>0?Math.round((aH/M.agua)*100):0;
     kpis.push({l:'Água hoje',v:aH?aH+' ml':'—',h:aP>=80?'Em dia ✓':aH?aP+'% da meta':'Não registrado',c:aP>=80?'ok':aP>=50?'warn':'danger'});
@@ -14791,7 +14796,10 @@ function renderProtecaoMuscular(M, dh, kcalHoje, protHoje){
   // não alerta (paciente ainda vai jantar). Evita falso alarme no almoço.
   var agora = new Date();
   var horaLocal = agora.getHours();
-  var janelaEspera = horaLocal < 19 && kcalPct < 70;
+  // v3.10.92 (decisão do Dr. Bruno, 04/12/2026): o alarme do dia só aparece depois
+  // das 21h ou com o dia completo (70% das calorias). Antes era 19h e disparava
+  // com o dia ainda aberto, inclusive no primeiro dia de uso.
+  var janelaEspera = horaLocal < 21 && kcalPct < 70;
   if(janelaEspera){ card.style.display = 'none'; return; }
 
   // Se nada foi consumido ainda, esconde
@@ -15062,6 +15070,20 @@ function renderDiagPilares(M, dados, periodo){
     icon.textContent = '⏳';
     ttl.textContent = 'Aguardando dados';
     sub.textContent = periodo === 'hoje' ? 'Registre suas refeições pra ver a análise.' : 'Sem dados suficientes nesse período.';
+    diag.style.background = 'rgba(255,255,255,.04)';
+    diag.style.borderColor = 'rgba(255,255,255,.1)';
+    ttl.style.color = 'rgba(255,255,255,.85)';
+    return;
+  }
+
+  // v3.10.92: sem veredito antes de haver dados suficientes (decisão do Dr. Bruno).
+  var _kPctHoje = (periodo === 'hoje' && M.meta > 0) ? (dados.kcalMedio / M.meta * 100) : 100;
+  var _cedoHoje = periodo === 'hoje' && new Date().getHours() < 21 && _kPctHoje < 70;
+  var _poucoPeriodo = periodo !== 'hoje' && dados.diasComDados < 3;
+  if(_cedoHoje || _poucoPeriodo){
+    icon.textContent = '⏳';
+    ttl.textContent = _cedoHoje ? 'Dia em andamento' : 'Poucos dados ainda';
+    sub.textContent = _cedoHoje ? 'A análise de hoje aparece à noite ou quando o dia estiver completo.' : 'A análise do período aparece com 3 dias completos de registro.';
     diag.style.background = 'rgba(255,255,255,.04)';
     diag.style.borderColor = 'rgba(255,255,255,.1)';
     ttl.style.color = 'rgba(255,255,255,.85)';
@@ -15978,7 +16000,9 @@ function render(){
         _kdh.innerHTML = '<span style="color:#b86a14">⚠️ piso fisiológico aplicado</span><br><span style="font-size:9px;color:var(--muted)">déficit ajustado para segurança</span>';
       } else {
         // v3.9.30: M.def virou 0 na refactor; agora explica meta = GET (sem subtrair fixo)
-        _kdh.textContent = 'meta = seu gasto total (déficit vem do GLP-1)';
+        // v3.10.92: descreve a conta real (multiplicador do objetivo sobre o gasto diário)
+        var _pctObj = Math.round(((OBJETIVOS[getObjetivoAtual()]||{}).calMult || 1) * 100);
+        _kdh.textContent = _pctObj === 100 ? 'meta = seu gasto diário' : 'meta = ' + _pctObj + '% do seu gasto diário';
       }
     }
     // v3.9.30: M.perda foi zerada na refactor; texto antigo mostrava '0,00 kg'.
@@ -17420,8 +17444,8 @@ var BIBLIOTECA = [
     titulo: 'GET e meta calórica',
     frase: 'Quanto você gasta por dia somando TMB + atividade — e quanto deveria comer.',
     corpo: 'O <strong>GET</strong> (Gasto Energético Total) é a TMB multiplicada por um fator de atividade — quantas calorias você realmente queima em um dia normal.<br><br>Multiplicadores de atividade (Harris-Benedict ajustada):<br>• Sedentário (sem exercício): TMB × 1,2<br>• Levemente ativo (1-3 dias/sem): TMB × 1,375<br>• Moderado (3-5 dias/sem): TMB × 1,55<br>• Intenso (6-7 dias/sem): TMB × 1,725<br><br>Para emagrecer, você precisa <strong>comer menos que o GET</strong> — isso cria o déficit calórico.',
-    medicamento: 'O Sanova calcula sua meta calórica como <strong>GET − 500 kcal/dia</strong> — déficit conservador e sustentável que evita perda muscular acelerada.<br><br>O GLP-1 facilita atingir essa meta porque a saciedade chega mais cedo e dura mais — você naturalmente come menos sem sentir fome severa.',
-    exemplo: 'Maria, TMB 1.395, atividade moderada (3-5 dias/sem):<br>• GET = 1.395 × 1,55 = <strong>~2.162 kcal/dia</strong> (gasto total)<br>• Meta calórica = 2.162 − 500 = <strong>~1.660 kcal/dia</strong> (para emagrecer)<br><br>Se Maria comer 1.660 kcal/dia, ela tem déficit de 500 kcal/dia × 7 = 3.500 kcal/semana = ~0,45 kg de gordura por semana.'
+    medicamento: 'O Sanova calcula sua meta calórica a partir do GET e do seu objetivo: <strong>emagrecer = 80% do GET</strong>, manter = 100%, reconstruir músculo = 115%. A meta nunca fica abaixo do piso de segurança (1.200 kcal para mulheres, 1.500 kcal para homens) e não muda no dia em que você treina.<br><br>O GLP-1 facilita atingir essa meta porque a saciedade chega mais cedo e dura mais — você naturalmente come menos sem sentir fome severa.',
+    exemplo: 'Maria, TMB 1.395, atividade moderada (3-5 dias/sem):<br>• GET = 1.395 × 1,55 = <strong>~2.162 kcal/dia</strong> (gasto total)<br>• Meta calórica = 2.162 × 0,80 = <strong>~1.730 kcal/dia</strong> (objetivo emagrecer)<br><br>Comendo perto de 1.730 kcal/dia, Maria fica com déficit de cerca de 430 kcal por dia, sem descer abaixo do piso de segurança.'
   },
   {
     cat: 'metabolismo',
@@ -19424,18 +19448,12 @@ function saldoDoDia(date){
   var cal = caloriasDoDia(date);
   if(!cal) return null;
 
-  // v3.1.41: Gasto agora vem de M.meta (que é GET dinâmico unificado).
-  // Se data for hoje, M.meta já inclui exercício extra do dia.
-  // Se for outra data, recalcula manualmente (M.meta sempre reflete HOJE).
-  var gasto;
-  if(date === hoje()){
-    gasto = Math.round(M.meta);  // Fonte única: GET dinâmico de hoje
-  } else {
-    // Para datas passadas, recalcula gasto daquele dia específico
-    var d = (S.daily || []).find(function(x){ return x.date === date; });
-    var exercExtra = (d && d.exercDeficit) ? d.exercDeficit : 0;
-    gasto = Math.round(M.tdee + exercExtra);
-  }
+  // v3.10.92: gasto do dia = GET base + exercício daquele dia, para hoje e
+  // para o passado (antes, hoje usava a meta, já com o desconto do objetivo,
+  // e os outros dias usavam o GET: o déficit de hoje e o de ontem não batiam).
+  var d = (S.daily || []).find(function(x){ return x.date === date; });
+  var exercExtra = (d && typeof d.exercDeficit === 'number') ? d.exercDeficit : 0;
+  var gasto = Math.round(M.tdee + exercExtra);
 
   return {
     date: date,
@@ -22714,6 +22732,7 @@ function renderRelatorio(){
 
   var dadosDias = []; // dados consolidados por dia
   var protBatidos=0, aguaBatidos=0, exercBatidos=0;
+  var diasCompletosSem=0;
   var diasComCheckin = 0;
   var sintomasSemana = []; // {dia, lista}
   var saciedadeDias = []; // por dia: 'saciado'/'normal'/'fome'/'extrema'
@@ -22746,6 +22765,8 @@ function renderRelatorio(){
     // v3.10.24: soma kcal usando getKcalConsumed pra incluir álcool
     var _kcalDia = (typeof getKcalConsumed === 'function') ? getKcalConsumed(dh) : (dh.kcalConsumed || 0);
     if(_kcalDia > 0 && !futuro){ kcalSomaSemana += _kcalDia; kcalDiasComDado++; }
+    // v3.10.92: dia completo = 60% da meta registrada (mesmo critério do saldo do dia)
+    if(M && M.meta > 0 && _kcalDia >= M.meta * 0.6 && !futuro) diasCompletosSem++;
 
     var aPct = aguaMeta>0 ? Math.round(((dh.waterMl||0)/aguaMeta)*100) : 0;
     if(aPct >= 80){ aguaBatidos++; aguaDiasMeta++; }
@@ -23069,7 +23090,15 @@ function renderRelatorio(){
   // v3.10.24: VEREDITO DE PROTEÇÃO MUSCULAR — combina proteína × calorias
   // Aparece logo após o bloco de proteína pra contextualizar o "isolado".
   // Ancora o leitor médico no insight clínico chave que o card do painel mostra.
-  if(M && kcalDiasComDado > 0 && protDiasComDado > 0){
+  if(M && kcalDiasComDado > 0 && protDiasComDado > 0 && diasCompletosSem < 3){
+    // v3.10.92: sem veredito semanal antes de 3 dias completos (decisão do Dr. Bruno)
+    pilHtml += '<div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:13px;margin:6px 0 12px">';
+    pilHtml += '<div style="font-size:30px;line-height:1;flex-shrink:0">⏳</div><div style="flex:1;min-width:0">';
+    pilHtml += '<div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.55);margin-bottom:3px">Proteção muscular · semana</div>';
+    pilHtml += '<div style="font-family:var(--fd);font-weight:500;font-size:16px;line-height:1.15;color:rgba(255,255,255,.85);margin-bottom:3px">Poucos dados ainda</div>';
+    pilHtml += '<div style="font-size:11.5px;color:rgba(255,255,255,.7);line-height:1.4">A leitura da semana aparece com 3 dias completos de registro.</div>';
+    pilHtml += '</div></div>';
+  } else if(M && kcalDiasComDado > 0 && protDiasComDado > 0){
     var kcalMedSem = Math.round(kcalSomaSemana / kcalDiasComDado);
     var protMedSem = Math.round(protSomaSemana / protDiasComDado);
     var sexoRel = (S && S.profile && S.profile.sex) || 'F';
