@@ -47,7 +47,8 @@ test('PDF: adesao sobre dias de uso, macros da refeicao, sem sinais fora do alfa
 test('exercicio: duracao informada e gasto proporcional; forca separada de aerobico', () => {
   assert.match(html, /function pedirDuracaoExerc\(op, cb\)/);
   assert.doesNotMatch(html, /calcDeficitExerc\(op\.v, 60\)/);
-  assert.match(html, /if\(e && ehResistido\(e\.exercicio\)\) treinos\+\+/);
+  assert.match(html, /function treinosDaSemana\(\)/);
+  assert.match(html, /var treinos=treinosDaSemana\(\)\.forca/);
   assert.doesNotMatch(html, /registrado!'/);
 });
 
@@ -59,4 +60,10 @@ test('proteina: uma faixa so e o mesmo texto do Perfil', () => {
 test('dose e peso saem com virgula decimal', () => {
   assert.doesNotMatch(html, /S\.caneta\.dose\s*\+\s*' mg'/);
   assert.doesNotMatch(html, /\brd\([^;\n]{1,40},\s*1\)\s*\+\s*' kg/);
+});
+
+test('saudacao unica e dias ate a dose iguais em todas as telas', () => {
+  assert.equal((html.match(/'Bom dia':h<18\?'Boa tarde'/g) || []).length, 1);
+  assert.doesNotMatch(html, /Bom tarde/);
+  assert.doesNotMatch(html, /Math\.ceil\(\(proxDt-now\)\/86400000\)/);
 });
