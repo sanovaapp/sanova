@@ -42,3 +42,12 @@ test('alarme de catabolismo espera 21h ou dia completo, e 3 dias na semana', () 
   assert.match(html, /var janelaEspera = horaLocal < 21 && kcalPct < 70;/);
   assert.match(html, /diasCompletosSem < 3/);
 });
+
+test('agua: sedentario nao ganha 200 ml escondidos; a conta fecha com o texto', () => {
+  const f = new Function('var WBX={Sedentário:0,Leve:200,Moderada:400,Alta:700};' + pega('function aguaAjusteAtividade', '\n') + '; return aguaAjusteAtividade;')();
+  assert.equal(f('Sedentário'), 0);
+  assert.equal(f('Leve'), 200);
+  assert.equal(f('Alta'), 700);
+  assert.equal(f(undefined), 200);
+  assert.doesNotMatch(html, /WBX\[[^\]]+\]\|\|200/);
+});
