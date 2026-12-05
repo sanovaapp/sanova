@@ -6676,7 +6676,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.97';
+var SANOVA_VERSION = '3.10.98';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -7509,12 +7509,12 @@ function abrirPoliticaPrivacidade(){
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">🔒</div>' +
       '<div style="font-size:18px;font-weight:700;color:#fff;font-family:var(--fd);letter-spacing:-.02em">Política de Privacidade</div>' +
-      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 04/12/2026 · Versão 1.3</div>' +
+      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 05/12/2026 · Versão 1.4</div>' +
     '</div>' +
     '<div style="font-size:13px;color:rgba(255,255,255,.92);line-height:1.65">' +
 
       '<div style="padding:12px 14px;background:rgba(134,239,172,.12);border-left:3px solid #86efac;border-radius:8px;margin-bottom:14px;color:rgba(255,255,255,.95)">' +
-        '<strong style="color:#86efac">A boa notícia:</strong> seus dados ficam <strong style="color:#fff">apenas no seu celular</strong>. Não enviamos nada para servidores externos, exceto análise opcional de imagem de frasco (você decide).' +
+        '<strong style="color:#86efac">Em resumo:</strong> seus dados ficam guardados <strong style="color:#fff">na sua conta</strong>, em servidor protegido, para sincronizar entre os seus aparelhos. Só vê seus registros quem você autorizar. Fotos e textos de refeição são enviados para análise por IA apenas quando você usa esse recurso.' +
       '</div>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">1. Quem somos</div>' +
@@ -7525,11 +7525,11 @@ function abrirPoliticaPrivacidade(){
       '<ul style="margin:0 0 14px 20px;padding:0;line-height:1.75">' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Dados pessoais</strong>: nome (apenas para tratamento), idade, sexo biológico, altura</li>' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Dados de saúde (sensíveis)</strong>: peso, medicação, doses, sintomas, refeições, exercícios, ciclo menstrual (opcional)</li>' +
-        '<li style="margin-bottom:3px"><strong style="color:#fff">Dados de uso</strong>: data de instalação, frequência de check-ins (apenas no seu celular)</li>' +
+        '<li style="margin-bottom:3px"><strong style="color:#fff">Dados de uso</strong>: data de instalação, frequência de check-ins</li>' +
       '</ul>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">3. Onde os dados ficam armazenados</div>' +
-      '<p style="margin:0 0 14px 0"><strong style="color:#fff">Exclusivamente no armazenamento local do seu celular</strong> (localStorage do navegador). Não temos servidor, não temos cópia, não acessamos seus dados remotamente. Se você apagar o app ou limpar dados do navegador, seus dados são perdidos definitivamente.</p>' +
+      '<p style="margin:0 0 14px 0"><strong style="color:#fff">No seu aparelho e na sua conta na nuvem.</strong> Os registros ficam no armazenamento do navegador e são sincronizados com servidores da Supabase (AWS, região us-east-2), criptografados em trânsito (HTTPS) e em repouso. Mantemos os dados enquanto a sua conta existir. Se você apagar a conta, removemos seus dados dos servidores em até 30 dias, incluindo as cópias de segurança.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">4. Compartilhamento com terceiros</div>' +
       '<p style="margin:0 0 8px 0"><strong style="color:#fff">Não vendemos, alugamos ou compartilhamos seus dados</strong> com anunciantes, redes sociais ou parceiros comerciais. Há, porém, exceções <strong style="color:#fff">opcionais e funcionais</strong> ligadas às análises de inteligência artificial:</p>' +
@@ -7590,7 +7590,7 @@ function abrirTermosUso(){
     '<div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(187,247,208,.15)">' +
       '<div style="font-size:30px;margin-bottom:4px">📋</div>' +
       '<div style="font-size:18px;font-weight:700;color:#fff;font-family:var(--fd);letter-spacing:-.02em">Termos de Uso</div>' +
-      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 04/12/2026 · Versão 1.3</div>' +
+      '<div style="font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px">Última atualização: 05/12/2026 · Versão 1.4</div>' +
     '</div>' +
     '<div style="font-size:13px;color:rgba(255,255,255,.92);line-height:1.65">' +
 
@@ -7644,7 +7644,7 @@ function abrirTermosUso(){
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">8. Cancelamento, reembolso e arrependimento</div>' +
       '<ul style="margin:0 0 14px 20px;padding:0;line-height:1.75">' +
-        '<li style="margin-bottom:3px"><strong style="color:#fff">Cancelamento a qualquer momento:</strong> em <strong style="color:#fff">Mais → Perfil → Gerenciar assinatura</strong>. Você mantém acesso pago até o fim do ciclo já pago</li>' +
+        '<li style="margin-bottom:3px"><strong style="color:#fff">Cancelamento a qualquer momento:</strong> em <strong style="color:#fff">Mais → Minha conta → Assinatura → Cancelar assinatura</strong>. Você mantém acesso pago até o fim do ciclo já pago</li>' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Direito de arrependimento (Art. 49 CDC):</strong> até 7 dias após a contratação, com reembolso integral, mesmo após uso. Solicite por email</li>' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Reembolso pró-rata:</strong> não há reembolso proporcional após o prazo de arrependimento. O acesso permanece ativo até o fim do ciclo pago</li>' +
         '<li style="margin-bottom:3px"><strong style="color:#fff">Falha técnica:</strong> em caso de indisponibilidade prolongada do app (mais de 72 horas consecutivas), entre em contato — avaliamos reembolso parcial caso a caso</li>' +
@@ -7672,7 +7672,7 @@ function abrirTermosUso(){
       '<p style="margin:0 0 14px 0">Estes Termos podem ser atualizados a qualquer momento. Mudanças relevantes serão comunicadas no app. Continuar usando após uma atualização significa aceitação dos novos Termos. Reajustes de preço terão aviso prévio de pelo menos 30 dias.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">11. Encerramento de uso</div>' +
-      '<p style="margin:0 0 14px 0">Você pode parar de usar o Sanova a qualquer momento. Para apagar seus dados: <strong style="color:#fff">Mais → Perfil → Apagar todos os dados</strong>. Após apagados, os dados são perdidos definitivamente (não há cópia em servidor). Cancelar assinatura paga não apaga dados — só interrompe cobrança e acesso pago.</p>' +
+      '<p style="margin:0 0 14px 0">Você pode parar de usar o Sanova a qualquer momento. Para apagar seus dados: <strong style="color:#fff">Mais → Perfil → Apagar todos os dados</strong>. Depois disso, removemos seus dados dos servidores em até 30 dias, incluindo as cópias de segurança, e eles não podem ser recuperados. Cancelar assinatura paga não apaga dados — só interrompe cobrança e acesso pago.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:6px;font-size:13.5px">12. Foro</div>' +
       '<p style="margin:0 0 14px 0">Eventuais disputas serão resolvidas no foro da sede da MEDFAST Serviços Médicos Ltda, no Brasil, conforme legislação brasileira aplicável (CDC, LGPD, Marco Civil da Internet).</p>' +
@@ -8134,12 +8134,12 @@ function abrirSobreSanova(){
       '<ul style="margin:0 0 12px 18px;padding:0;line-height:1.7;font-size:12px">' +
         '<li style="margin-bottom:3px">Educativo, nunca prescritivo</li>' +
         '<li style="margin-bottom:3px">Honestidade clínica acima de engajamento</li>' +
-        '<li style="margin-bottom:3px">Privacidade: dados ficam só no seu celular</li>' +
-        '<li style="margin-bottom:3px">Sem ads, sem rastreamento, sem venda de dados</li>' +
+        '<li style="margin-bottom:3px">Privacidade: seus dados ficam na sua conta e só você decide quem vê</li>' +
+        '<li style="margin-bottom:3px">Sem anúncios e sem venda de dados. A medição de uso pode ser desligada em Mais</li>' +
       '</ul>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:5px;font-size:12.5px">Tecnologia</div>' +
-      '<p style="margin:0 0 12px 0;font-size:12px">PWA (Progressive Web App). Funciona offline. Dados em localStorage. OCR de frasco via API Gemini (Google) — opcional.</p>' +
+      '<p style="margin:0 0 12px 0;font-size:12px">PWA (Progressive Web App). Funciona offline e sincroniza com a nuvem quando há internet. Análise de refeição por foto ou texto via API Gemini (Google), opcional.</p>' +
 
       '<div style="font-weight:800;color:#86efac;margin-bottom:5px;font-size:12.5px">Documentos legais</div>' +
       '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">' +
@@ -9745,7 +9745,9 @@ function anaMsg(t,txt,cls,cb){
     }, readDelay);
   } else {
     var d=document.createElement('div');d.className='msg usr';
-    d.innerHTML='<div class="msg-av usr">👤</div><div class="msg-bubble usr">'+txt+'</div>';
+    // v3.10.98: o que o paciente digita entra como texto, nunca como HTML
+    d.innerHTML='<div class="msg-av usr">👤</div><div class="msg-bubble usr"></div>';
+    d.querySelector('.msg-bubble').textContent=String(txt==null?'':txt);
     m.appendChild(d);
     d.scrollIntoView({behavior:'smooth',block:'end'});
     if(cb) cb();
@@ -18061,8 +18063,39 @@ function renderMinhaConta(){
       }
       boxAss.innerHTML =
         '<div style="display:inline-block;padding:4px 12px;border-radius:99px;background:'+statusBg+';color:'+statusCor+';font-weight:700;font-size:12.5px">'+statusTxt+'</div>' +
-        (proximaCobr ? '<div style="margin-top:10px;font-size:13px;color:var(--ink2,#444);line-height:1.5">'+proximaCobr+'</div>' : '');
+        (proximaCobr ? '<div style="margin-top:10px;font-size:13px;color:var(--ink2,#444);line-height:1.5">'+proximaCobr+'</div>' : '') +
+        // v3.10.98: os Termos prometem cancelar por aqui; o botão não existia.
+        (assin.status === 'active' ? '<button type="button" id="btnCancelarAssin" onclick="cancelarAssinaturaPaciente()" style="margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(196,65,46,.45);background:transparent;color:#c4412e;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Cancelar assinatura</button><div id="cancelAssinMsg" style="margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ink2,#444)"></div>' : '') +
+        (assin.status === 'canceled' ? '<div style="margin-top:10px;font-size:13px;color:var(--ink2,#444);line-height:1.5">A cobrança foi interrompida. O acesso pago vale até o fim do período já pago.</div>' : '');
     }
+  }
+}
+
+// v3.10.98: cancelamento da assinatura do paciente, dentro do app.
+async function cancelarAssinaturaPaciente(){
+  var msg = document.getElementById('cancelAssinMsg');
+  var btn = document.getElementById('btnCancelarAssin');
+  if(!confirm('Cancelar a assinatura?\n\nA cobrança para. Você continua com o acesso pago até o fim do período já pago, e seus registros não são apagados.')) return;
+  if(btn){ btn.disabled = true; btn.textContent = 'Cancelando…'; }
+  try{
+    var apiBase = (typeof SANOVA_API_URL !== 'undefined' && SANOVA_API_URL) || window.SANOVA_API_URL || 'https://sanova-api.contatosanovaapp.workers.dev';
+    var tk = await _proAuthToken();
+    var resp = await fetch(apiBase + '/api/mp-cancel', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (tk || '') }, body:'{}' });
+    var j = {}; try{ j = await resp.json(); }catch(e){}
+    if(resp.ok && j.ok){
+      if(msg) msg.textContent = 'Assinatura cancelada. Você não será mais cobrado.';
+      if(btn) btn.style.display = 'none';
+      try{ if(window.SanovaAssinatura && typeof window.SanovaAssinatura.recarregar === 'function') await window.SanovaAssinatura.recarregar(); }catch(e){}
+      try{ renderMinhaConta(); }catch(e){}
+    } else {
+      if(btn){ btn.disabled = false; btn.textContent = 'Cancelar assinatura'; }
+      if(msg) msg.textContent = (j && j.error === 'sem_assinatura')
+        ? 'Não há cobrança ativa no Mercado Pago para esta conta (acesso de cortesia ou por profissional).'
+        : 'Não foi possível cancelar agora. Tente de novo em instantes ou escreva para contatosanovaapp@gmail.com.';
+    }
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'Cancelar assinatura'; }
+    if(msg) msg.textContent = 'Sem conexão. Tente de novo em instantes.';
   }
 }
 
@@ -18078,7 +18111,7 @@ function _escapeHtml(s){
 }
 
 async function sanovaSair(){
-  if(!confirm('Sair desta conta?\n\nSeus dados locais ficam no celular. Pra reacessar de outro aparelho, voce vai precisar do mesmo e-mail e senha.')) return;
+  if(!confirm('Sair desta conta?\n\nSeus registros ficam guardados na sua conta. Para voltar, use o mesmo e-mail e senha.')) return;
   try{
     if(typeof window.sanovaLogout === 'function'){
       await window.sanovaLogout();
