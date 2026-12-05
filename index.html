@@ -4753,6 +4753,7 @@ try{
         <div class="chip-act-alert">Quer entender mais? Leia o card "Estou bebendo menos álcool" na Biblioteca → Janela Terapêutica.</div>
       </div>
 
+      <div id="sintIntens" style="display:none;margin-top:12px"></div>
       <div class="alert alert-r" id="alChips" style="display:none;margin-top:10px">⚠️ Múltiplos sintomas selecionados — avalie conversar com seu médico.</div>
     </div>
   </div>
@@ -6675,7 +6676,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.92';
+var SANOVA_VERSION = '3.10.93';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -10882,7 +10883,7 @@ function renderHistoricoMelhorado(){
         tr.innerHTML = '<td>' + dataBRcurta(d.date) + '</td>' +
           '<td>' + sl + '</td>' +
           '<td class="r">' + (d.waterMl ? Math.round(d.waterMl/1000*10)/10 + 'L' : '—') + '</td>' +
-          '<td>' + (d.symptom || '—') + '</td>' +
+          '<td>' + (escHtmlSint(sintomasTexto(d)) || '—') + '</td>' +
           '<td class="r">' + (d.proteinG ? d.proteinG + 'g' : '—') + '</td>';
         td.appendChild(tr);
       });
@@ -11877,7 +11878,11 @@ function _leituraClinicaDia(M){
 
   // Saldo do dia
   var saldo = (typeof saldoDoDia === 'function') ? saldoDoDia(hoje()) : null;
-  var deficit = saldo ? saldo.deficit : null;
+  // v3.10.93: mesma regra do alarme de catabolismo. Com o dia ainda aberto
+  // (antes das 21h e menos de 70% das calorias), não se fala em déficit nem
+  // se sugere "comer mais": o dia não acabou.
+  var _diaAberto = new Date().getHours() < 21 && kcalPct < 70;
+  var deficit = (saldo && !_diaAberto) ? saldo.deficit : null;
 
   // Lógica de cenário do dia (foco em proteção muscular)
   var tipo, narrativa, recomendacao;
@@ -12864,7 +12869,7 @@ function setSac(v){
   el('ciActFome').className='sac-act'+(v==='fome'?' show':'');
   el('ciActExtrema').className='sac-act sac-act-warn'+(v==='extrema'?' show':'');
 }
-function setSint(v){el('ciQ1').className='ci-card'+(v==='ok'?' good':'');el('ciQ2').className='ci-card'+(v==='sim'?' bad':'');el('sintWrap').style.display=v==='sim'?'block':'none';if(v==='ok'){ciSint=[];atuChips();}}
+function setSint(v){el('ciQ1').className='ci-card'+(v==='ok'?' good':'');el('ciQ2').className='ci-card'+(v==='sim'?' bad':'');el('sintWrap').style.display=v==='sim'?'block':'none';if(v==='ok'){ciSint=[];ciSintNivel={};atuChips();}}
 
 /* v3.1.7 — Sintoma customizável */
 function toggleChipOutro(){
@@ -12884,6 +12889,43 @@ function toggleChipOutro(){
       if(inp) inp.focus();
     }, 100);
   }
+  atuChips();
+}
+
+/* v3.10.93 — Sintomas: uma leitura só para todas as telas.
+   O check-in gravava 'symptom' (texto com ids) e o resumo, a Jornada e o PDF
+   liam 'symptoms' (lista), que ninguém gravava: o sintoma sumia e o PDF dizia
+   "sem sintomas". Agora o check-in grava os dois e todo mundo lê por aqui. */
+var SINTOMA_NOMES = {nausea:'Náusea',vomito:'Vômito',estomago:'Estômago cheio',refluxo:'Refluxo',
+  constipacao:'Constipação',diarreia:'Diarreia',dor_abdominal:'Dor abdominal',fadiga:'Fadiga',
+  tontura:'Tontura',hipoglicemia:'Mal-estar/hipoglicemia',queda_cabelo:'Queda de cabelo',humor:'Humor alterado',outro:'Outro'};
+var SINTOMA_NIVEIS = {leve:'leve', moderada:'moderada', forte:'forte'};
+function sintomasDoDia(d){
+  if(!d) return [];
+  var lista = [];
+  if(Array.isArray(d.symptoms)) lista = d.symptoms.slice();
+  else if(typeof d.symptom === 'string') lista = d.symptom.split(',');
+  return lista.map(function(x){ return String(x||'').trim(); })
+              .filter(function(x){ return x && x.toUpperCase() !== 'OK'; });
+}
+function escHtmlSint(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sintomaNome(id, d){
+  if(id === 'outro' && d && d.customSymptom) return String(d.customSymptom);
+  return SINTOMA_NOMES[id] || id;
+}
+// Texto pronto: "Náusea (moderada), Fadiga (leve)". Sem HTML.
+function sintomasTexto(d){
+  var niveis = (d && d.symptomLevels) || {};
+  return sintomasDoDia(d).map(function(id){
+    var n = SINTOMA_NIVEIS[niveis[id]];
+    return sintomaNome(id, d) + (n ? ' (' + n + ')' : '');
+  }).join(', ');
+}
+// Intensidade escolhida no check-in em andamento: {id: 'leve'|'moderada'|'forte'}
+var ciSintNivel = {};
+function setSintNivel(id, nivel){
+  if(!SINTOMA_NIVEIS[nivel]) return;
+  ciSintNivel[id] = nivel;
   atuChips();
 }
 
@@ -13388,6 +13430,25 @@ function atuChips(){
   var m={nausea:'chNA',vomito:'chVO',estomago:'chES',refluxo:'chRE',constipacao:'chCO',diarreia:'chDI',dor_abdominal:'chDA',fadiga:'chFA',tontura:'chTO',hipoglicemia:'chHI',queda_cabelo:'chCB',humor:'chHU',outro:'chOU'};
   Object.keys(m).forEach(function(c){var on=ciSint.indexOf(c)>=0;var e=el(m[c]);if(e) e.className='chip'+(on?' on':'');var ca=el('ca-'+c);if(ca) ca.className='chip-act'+(on?' show':'');});
   el('alChips').style.display=ciSint.length>=2?'block':'none';
+  // v3.10.93: intensidade por sintoma marcado (leve, moderada, forte)
+  var box = el('sintIntens');
+  if(box){
+    Object.keys(ciSintNivel).forEach(function(k){ if(ciSint.indexOf(k) < 0) delete ciSintNivel[k]; });
+    if(!ciSint.length){ box.style.display='none'; box.innerHTML=''; }
+    else{
+      var h = '<div class="chip-group-tag">Intensidade</div>';
+      ciSint.forEach(function(id){
+        h += '<div style="display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap">';
+        h += '<span style="flex:1;min-width:110px;font-size:13px;font-weight:600">' + (SINTOMA_NOMES[id]||id) + '</span>';
+        ['leve','moderada','forte'].forEach(function(n){
+          var on = ciSintNivel[id] === n;
+          h += '<button type="button" onclick="setSintNivel(\'' + id + '\',\'' + n + '\')" aria-pressed="' + (on?'true':'false') + '" class="chip' + (on?' on':'') + '" style="margin:0;font-family:inherit;cursor:pointer">' + n.charAt(0).toUpperCase() + n.slice(1) + '</button>';
+        });
+        h += '</div>';
+      });
+      box.innerHTML = h; box.style.display='block';
+    }
+  }
 }
 /* ══ DICIONÁRIO DE TERMOS ══ */
 var DICIONARIO={
@@ -13602,6 +13663,9 @@ function salvarCI(){
     waterMl: aguaVal !== null ? aguaVal : existing.waterMl || null,
     urine: el('ciUrina').value || existing.urine || null,
     symptom: ciSint.length ? ciSint.join(',') : (existing.symptom || 'OK'),
+    // v3.10.93: lista que o resumo, a Jornada e o PDF leem, mais a intensidade por sintoma
+    symptoms: ciSint.length ? ciSint.slice() : sintomasDoDia(existing),
+    symptomLevels: ciSint.length ? Object.assign({}, ciSintNivel) : (existing.symptomLevels || {}),
     intensity: ciSint.length >= 2 ? 2 : ciSint.length >= 1 ? 1 : (existing.intensity || 0),
     notes: notasVal || existing.notes || null,
     customSymptom: outroVal || existing.customSymptom || null
@@ -13613,7 +13677,8 @@ function salvarCI(){
   }
 
   var i=S.daily.findIndex(function(x){return x.date===d;});if(i>=0) S.daily[i]=entry;else S.daily.push(entry);
-  ciSac=null;ciSint=[];el('ciAgua').value='';el('ciUrina').value='';if(notasInput) notasInput.value='';
+  var _resumoCI = { sintomas: sintomasTexto(entry), saciedade: entry.saciedade, agua: entry.waterMl, data: d, retro: ehRetroativo };
+  ciSac=null;ciSint=[];ciSintNivel={};el('ciAgua').value='';el('ciUrina').value='';if(notasInput) notasInput.value='';
   if(outroInput) outroInput.value='';
   var _wrapOut=document.getElementById('chipOutroWrap'); if(_wrapOut) _wrapOut.style.display='none';var disp=el('aguaCoposDisplay');if(disp) disp.textContent='';
   el('ciS1').className='sac-card sac-1';el('ciS2').className='sac-card sac-2';el('ciS3').className='sac-card sac-3';el('ciS4').className='sac-card sac-4';
@@ -13624,7 +13689,47 @@ function salvarCI(){
   _setDataReg('checkin', hoje());
 
   incrementarCheckin();render();go('dashboard');
-  toast(ehRetroativo ? 'Check-in retroativo salvo (' + _formatarDataReg(d) + ') ✅' : 'Check-in salvo! ✅');
+  atuChips();
+  mostrarConfirmacaoCheckin(_resumoCI);
+}
+
+// v3.10.93: confirmação visível do check-in (o aviso rápido passava despercebido
+// porque a tela trocava no mesmo instante).
+function mostrarConfirmacaoCheckin(r){
+  try{
+    var velho = document.getElementById('ciConfirmOv'); if(velho) velho.remove();
+    var linhas = [];
+    if(r.saciedade){
+      var sl = {saciado:'Saciado', normal:'Normal', fome:'Com fome', extrema:'Sem saciedade'}[r.saciedade] || r.saciedade;
+      linhas.push('Saciedade: ' + sl);
+    }
+    if(r.agua) linhas.push('Água: ' + String(Math.round(r.agua/100)/10).replace('.', ',') + ' L');
+    linhas.push('Sintomas: ' + (r.sintomas || 'nenhum'));
+    var ov = document.createElement('div');
+    ov.id = 'ciConfirmOv';
+    ov.setAttribute('role','status');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45)';
+    var cx = document.createElement('div');
+    cx.style.cssText = 'background:#fff;color:#14331f;border-radius:18px;padding:22px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)';
+    var t = document.createElement('div');
+    t.style.cssText = 'font-size:38px;line-height:1;margin-bottom:8px'; t.textContent = '✅';
+    var h = document.createElement('div');
+    h.style.cssText = 'font-size:17px;font-weight:800;margin-bottom:8px';
+    h.textContent = r.retro ? 'Check-in de ' + _formatarDataReg(r.data) + ' salvo' : 'Check-in de hoje salvo';
+    cx.appendChild(t); cx.appendChild(h);
+    linhas.forEach(function(l){
+      var p = document.createElement('div');
+      p.style.cssText = 'font-size:13.5px;line-height:1.5;color:#3f5a48';
+      p.textContent = l; cx.appendChild(p);
+    });
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Ok';
+    b.style.cssText = 'margin-top:14px;width:100%;padding:12px;border-radius:12px;border:none;background:#16a34a;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer';
+    var fechar = function(){ if(ov.parentNode) ov.remove(); };
+    b.onclick = fechar; ov.onclick = function(e){ if(e.target === ov) fechar(); };
+    cx.appendChild(b); ov.appendChild(cx); document.body.appendChild(ov);
+    setTimeout(fechar, 6000);
+  }catch(e){ try{ toast('Check-in salvo! ✅'); }catch(_){} }
 }
 
 /* ══ FASE ══ */
@@ -16087,7 +16192,7 @@ function render(){
   try{ if(typeof atualizarSaudacaoHeader === 'function') atualizarSaudacaoHeader(); }catch(e){}
   setTimeout(function(){if(typeof renderHero==='function') renderHero();},30);
   var tp=el('tPesos');tp.innerHTML='';S.weights.slice().sort(porData).reverse().forEach(function(w){var tr=document.createElement('tr');tr.innerHTML='<td>'+dataBR(w.date)+'</td><td class="r">'+rd(w.weight,1)+'</td><td class="r">'+(maMapR[w.date]?rd(maMapR[w.date],1):'—')+'</td>';tp.appendChild(tr);});
-  var td=el('tDias');td.innerHTML='';S.daily.slice().sort(porData).reverse().forEach(function(d){var tr=document.createElement('tr');var sl=d.saciedade==='saciado'?'😌 Saciado':d.saciedade==='fome'?'😮‍💨 Fome':'—';tr.innerHTML='<td>'+dataBR(d.date)+'</td><td>'+sl+'</td><td class="r">'+(d.waterMl?Math.round(d.waterMl/1000*10)/10+'L':'—')+'</td><td>'+(d.symptom||'—')+'</td><td class="r">'+(d.proteinG?d.proteinG+'g':'—')+'</td>';td.appendChild(tr);});
+  var td=el('tDias');td.innerHTML='';S.daily.slice().sort(porData).reverse().forEach(function(d){var tr=document.createElement('tr');var sl=d.saciedade==='saciado'?'😌 Saciado':d.saciedade==='fome'?'😮‍💨 Fome':'—';tr.innerHTML='<td>'+dataBR(d.date)+'</td><td>'+sl+'</td><td class="r">'+(d.waterMl?Math.round(d.waterMl/1000*10)/10+'L':'—')+'</td><td>'+(escHtmlSint(sintomasTexto(d))||'—')+'</td><td class="r">'+(d.proteinG?d.proteinG+'g':'—')+'</td>';td.appendChild(tr);});
   el('sexo').value=S.profile.sex||'M';el('idade').value=S.profile.age||'';el('altura').value=S.profile.heightCm||'';el('peso').value=S.profile.weightKg||'';el('pesoI').value=S.profile.weightStartKg||'';el('pesoMeta').value=S.profile.weightGoalKg||'';el('ativ').value=S.profile.activityLevel||'Moderada';el('dtIni').value=S.profile.startDate||hoje();
   if(S.caneta.farmaco){
     el('cFarm').value=S.caneta.farmaco;
@@ -16877,13 +16982,13 @@ function abrirResumo(){
 
   // Sintomas
   var sintHtml='';
-  var comSint=S.daily.filter(function(d){return d.symptom&&d.symptom.length>0;});
+  var comSint=S.daily.filter(function(d){return sintomasDoDia(d).length>0;});
   if(comSint.length===0){
     sintHtml='Nenhum sintoma registrado.';
   } else {
     var ultSint=comSint.slice().sort(porData).slice(-5);
     ultSint.forEach(function(d){
-      sintHtml+='<span style="color:#6b7280">'+dataBR(d.date)+':</span> '+d.symptom+'<br>';
+      sintHtml+='<span style="color:#6b7280">'+dataBR(d.date)+':</span> '+escHtmlSint(sintomasTexto(d))+(d.notes?' <span style="color:#6b7280">· nota: '+escHtmlSint(String(d.notes))+'</span>':'')+'<br>';
     });
   }
   el('resumoSintomas').innerHTML=sintHtml;
@@ -22750,13 +22855,13 @@ function renderRelatorio(){
     var futuro = ds > hojeStr;
     var dh = (S.daily||[]).find(function(x){return x.date===ds;}) || {};
 
-    var temCheckin = !!(dh.saciedade || dh.symptoms || dh.proteinG || dh.waterMl || dh.exercicio);
+    var temCheckin = !!(dh.saciedade || sintomasDoDia(dh).length || dh.proteinG || dh.waterMl || dh.exercicio);
     if(temCheckin && !futuro) diasComCheckin++;
 
     if(dh.saciedade) saciedadeDias.push({dia:diasLbl[i], val:dh.saciedade});
 
-    if(dh.symptoms && dh.symptoms.length){
-      sintomasSemana.push({dia:diasLbl[i], lista:dh.symptoms});
+    if(sintomasDoDia(dh).length){
+      sintomasSemana.push({dia:diasLbl[i], lista:sintomasDoDia(dh)});
     }
 
     var pPct = protMeta>0 ? Math.min(130, Math.round(((dh.proteinG||0)/protMeta)*100)) : 0;
@@ -22857,7 +22962,7 @@ function renderRelatorio(){
     var icone = '—', cls = 'futuro';
     if(!d.futuro){
       if(d.temCheckin){
-        if(d.dh.symptoms && d.dh.symptoms.length){
+        if(sintomasDoDia(d.dh).length){
           icone = '⚠'; cls = 'sint';
         } else {
           icone = '✓'; cls = 'ok';
@@ -23188,7 +23293,7 @@ function relMostrarDia(dateStr, lbl){
     det.style.display = 'block';
     return;
   }
-  var temAlgo = !!(dh.saciedade || (dh.symptoms && dh.symptoms.length) || dh.proteinG || dh.waterMl || dh.exercicio);
+  var temAlgo = !!(dh.saciedade || sintomasDoDia(dh).length || dh.proteinG || dh.waterMl || dh.exercicio);
   if(!temAlgo){
     det.innerHTML = '<div class="rel-dia-vazio">'+lbl+' — sem registro</div>';
     det.style.display = 'block';
@@ -23207,12 +23312,8 @@ function relMostrarDia(dateStr, lbl){
     var sacLbl = {saciado:'😌 Saciado',normal:'😐 Normal',fome:'😮‍💨 Com fome',extrema:'🚫 Saciedade extrema'}[dh.saciedade] || dh.saciedade;
     html += '<div class="rel-dia-item"><span class="rel-dia-item-lbl">Saciedade:</span> '+sacLbl+'</div>';
   }
-  if(dh.symptoms && dh.symptoms.length){
-    var nomes = {nausea:'Náusea',vomito:'Vômito',estomago:'Estômago cheio',refluxo:'Refluxo',
-      constipacao:'Constipação',diarreia:'Diarreia',dor_abdominal:'Dor abdominal',fadiga:'Fadiga',
-      tontura:'Tontura',hipoglicemia:'Mal-estar',queda_cabelo:'Queda de cabelo',humor:'Humor alterado'};
-    var listaTxt = dh.symptoms.map(function(s){return nomes[s]||s;}).join(', ');
-    html += '<div class="rel-dia-item"><span class="rel-dia-item-lbl">Sintomas:</span> '+listaTxt+'</div>';
+  if(sintomasDoDia(dh).length){
+    html += '<div class="rel-dia-item"><span class="rel-dia-item-lbl">Sintomas:</span> '+escHtmlSint(sintomasTexto(dh))+'</div>';
   }
   if(dh.proteinG) html += '<div class="rel-dia-item"><span class="rel-dia-item-lbl">Proteína:</span> '+dh.proteinG+' g</div>';
   if(dh.waterMl) html += '<div class="rel-dia-item"><span class="rel-dia-item-lbl">Água:</span> '+dh.waterMl+' ml</div>';
@@ -24846,16 +24947,16 @@ window.addEventListener('beforeunload',function(){
         alcoolDoses += (typeof totalDosesAlcool === 'function') ? totalDosesAlcool(d) : (d.alcoolDoses || 0);
       }
 
-      if(Array.isArray(d.symptoms)){
-        d.symptoms.forEach(function(s){
-          var k = String(s).trim();
-          if(k) sintomasMap[k] = (sintomasMap[k]||0)+1;
-        });
-      }
-      if(d.customSymptom){
-        var k = String(d.customSymptom).trim();
-        if(k) sintomasMap[k] = (sintomasMap[k]||0)+1;
-      }
+      // v3.10.93: lê pelo mesmo helper do app (antes lia um campo que o check-in não gravava)
+      var _ids = (typeof sintomasDoDia === 'function') ? sintomasDoDia(d) : [];
+      _ids.forEach(function(id){
+        var k = (typeof sintomaNome === 'function') ? sintomaNome(id, d) : id;
+        if(!k) return;
+        if(!sintomasMap[k]) sintomasMap[k] = { count:0, leve:0, moderada:0, forte:0 };
+        sintomasMap[k].count++;
+        var nv_ = d.symptomLevels && d.symptomLevels[id];
+        if(nv_ && sintomasMap[k][nv_] !== undefined) sintomasMap[k][nv_]++;
+      });
 
       if(d.exercicio && d.exercicio !== 'nao'){
         exercicioMap[d.exercicio] = (exercicioMap[d.exercicio]||0)+1;
@@ -24867,7 +24968,11 @@ window.addEventListener('beforeunload',function(){
     });
 
     var sintomasArr = Object.keys(sintomasMap).map(function(k){
-      return {nome:k, count:sintomasMap[k]};
+      var m_ = sintomasMap[k], partes = [];
+      if(m_.leve) partes.push(m_.leve + ' leve');
+      if(m_.moderada) partes.push(m_.moderada + ' moderada');
+      if(m_.forte) partes.push(m_.forte + ' forte');
+      return {nome:k, count:m_.count, niveis: partes.join(', ')};
     }).sort(function(a,b){ return b.count - a.count; });
 
     var exercTotal = 0;
@@ -25216,7 +25321,7 @@ window.addEventListener('beforeunload',function(){
       } else {
         diario.sintomas.slice(0, 12).forEach(function(s){
           y = ensurePage(doc, y, LIMITE_Y, MARG_T);
-          doc.text('• ' + s.nome + ' — ' + s.count + ' dia(s)', MARG_L, y);
+          doc.text('• ' + s.nome + ' — ' + s.count + ' dia(s)' + (s.niveis ? ' (' + s.niveis + ')' : ''), MARG_L, y);
           y += 12;
         });
         if(diario.sintomas.length > 12){
