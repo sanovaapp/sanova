@@ -6676,7 +6676,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.93';
+var SANOVA_VERSION = '3.10.94';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -9688,14 +9688,14 @@ function anaAbrir(){
   if(el('pesoI'))   el('pesoI').value=S.profile.weightStartKg||'';
   if(el('pesoMeta'))el('pesoMeta').value=S.profile.weightGoalKg||'';
   if(el('ativ'))    el('ativ').value=S.profile.activityLevel||'Moderada';
-  if(el('dtIni'))   el('dtIni').value=S.profile.startDate||'';
+  if(el('dtIni'))   el('dtIni').value=inicioTratamento()||'';
   // Caneta — updateDoses() primeiro para popular o select, depois setar dose
   if(el('cFarm')&&S.caneta.farmaco){
     el('cFarm').value=S.caneta.farmaco;
     updateDoses();
     if(el('cDose')&&S.caneta.dose) el('cDose').value=String(S.caneta.dose);
     if(el('cFreq')) el('cFreq').value=S.caneta.freq||'semanal';
-    if(el('cIni'))  el('cIni').value=S.caneta.inicio||'';
+    if(el('cIni'))  el('cIni').value=inicioTratamento()||'';
     if(el('cUlt'))  el('cUlt').value=S.caneta.ultima||'';
     if(el('cHora')) el('cHora').value=S.caneta.horario||'08:00';
     if(typeof atualizarStatusLembretes==='function') atualizarStatusLembretes();
@@ -10089,7 +10089,31 @@ function sanitizeUserInput(str){
 }
 function porData(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}
 function getDH(){for(var i=0;i<S.daily.length;i++){if(S.daily[i].date===hoje()) return S.daily[i];}return null;}
-function calcSemanas(){if(!S.caneta.inicio) return null;var ini=new Date(S.caneta.inicio+'T12:00:00');return Math.max(0,Math.floor((agoraBR().getTime()-ini.getTime())/(7*24*3600*1000)));}
+// v3.10.94: UMA data de início e UMA conta de semana para o app inteiro.
+// Ordem: data do Perfil, depois a do cadastro da medicação, depois a 1ª dose registrada.
+// (Antes o Perfil gravava uma data, a medicação outra, e cada tela contava de um jeito.)
+function inicioTratamento(){
+  try{
+    var p = S && S.profile && S.profile.startDate;
+    if(p) return p;
+    var c = S && S.caneta && S.caneta.inicio;
+    if(c) return c;
+    var ap = (S && S.applications) || [];
+    var datas = ap.map(function(a){ return a.date || (a.ts ? String(a.ts).slice(0,10) : ''); }).filter(Boolean).sort();
+    return datas.length ? datas[0] : null;
+  }catch(e){ return null; }
+}
+// Semana de tratamento (1 no primeiro dia) numa data de referência (padrão: hoje).
+function semanaTratamentoEm(dataRefIso){
+  var ini = inicioTratamento();
+  if(!ini) return null;
+  var d1 = new Date(ini+'T12:00:00');
+  var d2 = new Date((dataRefIso || hoje())+'T12:00:00');
+  if(isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
+  return Math.max(1, Math.floor((d2.getTime()-d1.getTime())/(7*24*3600*1000)) + 1);
+}
+// Semanas COMPLETAS (base 0). Para mostrar "Semana N", use semanaTratamentoDisplay().
+function calcSemanas(){var n=semanaTratamentoEm(null);return n===null?null:n-1;}
 // v3.10.54 (Fable T53 P2): unifica display de "semana de tratamento".
 // calcSemanas() eh 0-based (semanas COMPLETAS). Usuario ve 1-based
 // ("semana 1" no primeiro dia). Todos os locais que renderizam
@@ -10636,7 +10660,8 @@ function proxDose(){
     if(pr < hojeNoon) pr = hojeNoon; // se já passou, "próxima" é hoje
   }
   var iso=pr.getFullYear()+'-'+String(pr.getMonth()+1).padStart(2,'0')+'-'+String(pr.getDate()).padStart(2,'0');
-  var diff=Math.ceil((pr.getTime()-agoraBR().getTime())/(1000*60*60*24));
+  // v3.10.94: dias de calendário até a dose (antes arredondava horas: de manhã dava 1 dia a mais)
+  var diff=Math.round((new Date(iso+'T12:00:00').getTime()-new Date(hoje()+'T12:00:00').getTime())/(1000*60*60*24));
   return{date:iso,diff:diff};
 }
 function calcStreak(){
@@ -11135,7 +11160,7 @@ function renderAplicacaoCheckin(){
       '<div class="aplic-body">'+
         '<div class="aplic-tag aplic-tag-ok">APLICADO HOJE</div>'+
         '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+'</div>'+
-        '<div class="aplic-sub">Próxima dose: '+(freq==='diaria'?'amanhã':'em 7 dias')+'</div>'+
+        '<div class="aplic-sub">Próxima dose: '+(function(){var _p=proxDose();if(!_p) return freq==='diaria'?'amanhã':'em 7 dias';return _p.diff<=0?'hoje':_p.diff===1?'amanhã':'em '+_p.diff+' dias';})()+'</div>'+
       '</div></div>';
   } else if(contexto === 'pendente_diaria'){
     html += '<div class="aplic-row"><div class="aplic-ic">'+farmIc+'</div>'+
@@ -11396,7 +11421,7 @@ function lembrarMaisTarde(){
 
 function buildNarr(M,rl,perd,dh,pd){
   var h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  var sem=calcSemanas(),semStr=sem!==null?sem+(sem!==1?' semanas':' semana')+' de tratamento':'';
+  var sem=semanaTratamentoDisplay(),semStr=sem!==null?'Semana '+sem+' de tratamento':'';
   var perdStr=perd?rd(perd,1)+' kg perdidos':'';
   if(!M) return{tag:'SEU PAINEL',msg:'Configure seu perfil para acompanhamento personalizado.',det:'',btn:false};
   if(!S.weights.length) return{tag:'PRIMEIROS PASSOS',msg:'Vamos começar registrando seu peso de hoje.',det:'Com o peso registrado, calculo suas metas exatas.',btn:false};
@@ -16199,7 +16224,7 @@ function render(){
     updateDoses();
     if(S.caneta.dose) el('cDose').value=String(S.caneta.dose);
     el('cFreq').value=S.caneta.freq||'semanal';
-    el('cIni').value=S.caneta.inicio||'';
+    el('cIni').value=inicioTratamento()||'';
     el('cUlt').value=S.caneta.ultima||'';
     el('cDia').value=String(S.caneta.diaSem==null?1:S.caneta.diaSem);
     el('cObs').value=S.caneta.obs||'';
@@ -16921,7 +16946,7 @@ function abrirResumo(){
   el('resumoPeso').textContent=cw?rd(cw,1)+' kg':'—';
   el('resumoPerda').textContent=perd?perd+' kg':'—';
   el('resumoMeta').textContent=meta?meta+' kg':'—';
-  el('resumoSemanas').textContent=sem!==null?sem+'ª':'—';
+  el('resumoSemanas').textContent=sem!==null?(sem+1)+'ª':'—'; // v3.10.94: semana em curso (base 1), igual às outras telas
 
   // Medicamento
   var medHtml='';
@@ -16929,7 +16954,7 @@ function abrirResumo(){
     medHtml+='<b>Fármaco:</b> '+S.caneta.farmaco+'<br>';
     medHtml+='<b>Dose atual:</b> '+(S.caneta.dose||'—')+' mg<br>';
     medHtml+='<b>Frequência:</b> '+(S.caneta.freq==='semanal'?'Semanal':S.caneta.freq==='quinzenal'?'Quinzenal':'Diária')+'<br>';
-    medHtml+='<b>Início:</b> '+(S.caneta.inicio?dataBR(S.caneta.inicio):'—')+'<br>';
+    medHtml+='<b>Início:</b> '+(inicioTratamento()?dataBR(inicioTratamento()):'—')+'<br>';
     medHtml+='<b>Última dose:</b> '+(S.caneta.ultima?dataBR(S.caneta.ultima):'—')+'<br>';
     if(pd) medHtml+='<b>Próxima dose:</b> '+dataBR(pd.date)+'<br>';
   } else {
@@ -18022,7 +18047,7 @@ function salvarPerfil(){
   if(age < 14 || age > 110){ alert('Idade deve estar entre 14 e 110 anos.'); return; }
   if(h < 100 || h > 230){ alert('Altura deve estar entre 100 e 230 cm.'); return; }
   if(w < 30 || w > 350){ alert('Peso deve estar entre 30 e 350 kg.'); return; }
-  S.profile.sex=el('sexo').value;S.profile.age=age;S.profile.heightCm=h;S.profile.activityLevel=el('ativ').value;S.profile.startDate=el('dtIni').value||hoje();S.profile.weightKg=w;
+  S.profile.sex=el('sexo').value;S.profile.age=age;S.profile.heightCm=h;S.profile.activityLevel=el('ativ').value;S.profile.startDate=el('dtIni').value||S.profile.startDate||S.caneta.inicio||hoje();if(el('dtIni').value) S.caneta.inicio=el('dtIni').value;S.profile.weightKg=w;
   var pi=nv(el('pesoI').value);
   if(pi){
     if(pi < 30 || pi > 350){ alert('Peso inicial fora do limite (30-350 kg).'); return; }
@@ -18228,7 +18253,7 @@ function salvarCaneta(){
   if(!tipo){alert('Escolha como você aplica: caneta industrial ou frasco manipulado.');return;}
   var f=el('cFarm').value;if(!f){alert('Selecione o fármaco.');return;}
   S.caneta.tipo=tipo;
-  S.caneta.farmaco=f;S.caneta.dose=el('cDose').value;S.caneta.freq=el('cFreq').value;S.caneta.inicio=el('cIni').value;S.caneta.ultima=el('cUlt').value;
+  S.caneta.farmaco=f;S.caneta.dose=el('cDose').value;S.caneta.freq=el('cFreq').value;S.caneta.inicio=el('cIni').value;if(S.caneta.inicio) S.profile.startDate=S.caneta.inicio;S.caneta.ultima=el('cUlt').value;
   if(el('cHora')) S.caneta.horario=el('cHora').value || '08:00';S.caneta.diaSem=nv(el('cDia').value,1);S.caneta.obs=el('cObs').value;
   if(isCaneta(tipo) || isFrascoLilly(tipo)){
     // v3.10.0: caneta_unica, kwikpen, frasco_lilly nao usam calculadora
@@ -18506,6 +18531,7 @@ function pratoConfirmar(){
     tzOffset:tzOffset,         // v3.1.42: fuso na hora do registro (auditoria)
     retroativo: ehRetroativo,  // v3.1.76: marca pra auditoria
     totalProt:Math.round(totalProt),totalKcal:Math.round(totalKcal),
+    totalCarbo:Math.round(Number(_pratoTotais.carbo)||0),totalGord:Math.round(Number(_pratoTotais.gordura)||0), // v3.10.94: para o PDF do médico
     alimentos:_pratoResultados.map(function(item){
       var g=Number(item.gramas||item.peso||item.quantidade||item.amount||item.weight||0);
       return{nome:item.nome,gramas:Math.round(g),proteina:Math.round(Number(item.proteina||item.protein||0)),kcal:Math.round(Number(item.kcal||item.calorias||0))};
@@ -20494,11 +20520,8 @@ function _pesoNaEpoca(dataIso){
 }
 
 function _semanasDesdeInicio(dataIso){
-  var ini = S.caneta && S.caneta.inicio;
-  if(!ini || !dataIso) return null;
-  var d1 = parseLocalDate(ini), d2 = parseLocalDate(dataIso);
-  if(!d1 || !d2 || isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
-  return Math.max(1, Math.ceil((d2 - d1) / (7 * 86400000)));
+  if(!dataIso) return null;
+  return semanaTratamentoEm(String(dataIso).slice(0,10)); // v3.10.94: mesma conta do resto do app
 }
 
 function renderHistoricoAplicacoes(){
@@ -21032,10 +21055,8 @@ function renderHero(){
 
   // Semanas de tratamento
   var semanasTrat=null;
-  if(S.caneta.inicio){
-    var dtIni=new Date(S.caneta.inicio+'T12:00:00');
-    var diffMs=new Date().getTime()-dtIni.getTime();
-    semanasTrat=Math.max(1,Math.ceil(diffMs/(7*24*3600000)));
+  if(inicioTratamento()){
+    semanasTrat=semanaTratamentoDisplay(); // v3.10.94: mesma conta do resto do app (antes Math.ceil dava 1 a mais)
   }
 
   // Nome e subtítulo
@@ -22268,7 +22289,7 @@ function popularPerfil(){
   if(el('pesoI')) el('pesoI').value=S.profile.weightStartKg||'';
   if(el('pesoMeta')) el('pesoMeta').value=S.profile.weightGoalKg||'';
   if(el('ativ')) el('ativ').value=S.profile.activityLevel||'Moderada';
-  if(el('dtIni')) el('dtIni').value=S.profile.startDate||'';
+  if(el('dtIni')) el('dtIni').value=inicioTratamento()||'';
   if(typeof renderObjetivos === 'function') renderObjetivos();
 }
 
@@ -22428,7 +22449,7 @@ function popularCaneta(){
     if(S.caneta.dose){var cd=el('cDose');if(cd) cd.value=String(S.caneta.dose);}
   }
   if(el('cFreq')&&S.caneta.freq) el('cFreq').value=S.caneta.freq;
-  if(el('cIni')&&S.caneta.inicio) el('cIni').value=S.caneta.inicio;
+  if(el('cIni')&&inicioTratamento()) el('cIni').value=inicioTratamento();
   if(el('cUlt')&&S.caneta.ultima) el('cUlt').value=S.caneta.ultima;
   if(el('cDia')&&S.caneta.diaSem!=null) el('cDia').value=String(S.caneta.diaSem);
   if(el('cObs')&&S.caneta.obs) el('cObs').value=S.caneta.obs;
@@ -22888,11 +22909,13 @@ function renderRelatorio(){
 
   // ===== 1. Resumo clínico =====
   // Contexto: semana N do tratamento
-  var startStr = (S.profile && S.profile.startDate) || (S.caneta && S.caneta.inicio);
+  var startStr = inicioTratamento();
   var ctxTxt = '';
   if(startStr){
-    var inicio = new Date(startStr+'T12:00:00');
-    var diffSem = Math.floor((seg - inicio) / (7*24*3600*1000)) + 1;
+    // v3.10.94: mesma conta do resto do app. Na semana atual a referência é hoje;
+    // em semanas passadas, o último dia daquela semana.
+    var _refSem = fmtData(dom) > hoje() ? hoje() : fmtData(dom);
+    var diffSem = (_refSem >= startStr) ? semanaTratamentoEm(_refSem) : 0;
     if(diffSem >= 1){
       var farm = (S.caneta && S.caneta.farmaco) || '';
       var dose = (S.caneta && S.caneta.dose) ? S.caneta.dose+' mg' : '';
@@ -24817,6 +24840,7 @@ window.addEventListener('beforeunload',function(){
   function rd1(n){ return Math.round((n||0)*10)/10; }
   function rdInt(n){ return Math.round(n||0); }
   function vir(n){ return String(n).replace('.', ','); }
+  function n1(n){ return vir(rd1(n)); } // v3.10.94: 1 casa, vírgula decimal
 
   // ────────────────────────────────────────────────────────────────
   // Coleta de dados do estado S
@@ -24868,16 +24892,27 @@ window.addEventListener('beforeunload',function(){
     var M = null;
     try{ if(typeof calcMetrics === 'function') M = calcMetrics(); }catch(e){}
 
+    // v3.10.94: a adesão é medida sobre os dias de uso dentro da janela, não sobre
+    // os 30 dias cheios (quem usava há 2 dias aparecia com 3% de adesão).
     var totalDias = dados.janelaDias;
+    try{
+      var _ini = (typeof inicioTratamento === 'function') ? inicioTratamento() : null;
+      var _prim = dados.diary.length ? dados.diary[0].date : null;
+      var _base = [_ini, _prim].filter(Boolean).sort()[0] || null;
+      if(_base && _base > dados.corteData){
+        var _dias = Math.round((new Date(hoje()+'T12:00:00') - new Date(_base+'T12:00:00'))/86400000) + 1;
+        if(_dias >= 1 && _dias < totalDias) totalDias = _dias;
+      }
+    }catch(e){}
     var diasComCheckin = dados.diary.length;
     var aderCheckin = pct(diasComCheckin, totalDias);
 
-    var metaProt = M && M.pm ? M.pm : 0;
-    var metaAgua = M && M.agua ? M.agua : 0;
+    var metaProt = M && M.pm ? Math.round(M.pm) : 0;
+    var metaAgua = M && M.agua ? Math.round(M.agua) : 0;
 
     var diasBatProt = 0, diasBatAgua = 0;
     var protSum = 0, aguaSum = 0, kcalSum = 0, carbSum = 0, gordSum = 0;
-    var diasComProt = 0, diasComAgua = 0, diasComKcal = 0;
+    var diasComProt = 0, diasComAgua = 0, diasComKcal = 0, diasComMacro = 0;
 
     dados.diary.forEach(function(d){
       if(d.proteinG){ protSum += d.proteinG; diasComProt++; if(metaProt && d.proteinG >= metaProt*0.85) diasBatProt++; }
@@ -24886,10 +24921,14 @@ window.addEventListener('beforeunload',function(){
       var _kc = (typeof getKcalConsumed === 'function') ? getKcalConsumed(d) : (d.kcalConsumed || 0);
       if(_kc > 0){ kcalSum += _kc; diasComKcal++; }
       if(d.refeicoes && d.refeicoes.length){
+        var _temMacro = false;
         d.refeicoes.forEach(function(r){
-          if(r.carbo)   carbSum   += r.carbo;
-          if(r.gordura) gordSum   += r.gordura;
+          // v3.10.94: a refeição guarda totalCarbo/totalGord (antes o PDF lia campos que não existiam)
+          var _c = Number(r.totalCarbo || r.carbo || 0), _g = Number(r.totalGord || r.gordura || 0);
+          if(_c){ carbSum += _c; _temMacro = true; }
+          if(_g){ gordSum += _g; _temMacro = true; }
         });
+        if(_temMacro) diasComMacro++;
       }
     });
 
@@ -24915,8 +24954,9 @@ window.addEventListener('beforeunload',function(){
       protMed: diasComProt ? rdInt(protSum/diasComProt) : 0,
       aguaMed: diasComAgua ? rdInt(aguaSum/diasComAgua) : 0,
       kcalMed: diasComKcal ? rdInt(kcalSum/diasComKcal) : 0,
-      carbMed: diasComKcal ? rdInt(carbSum/diasComKcal) : 0,
-      gordMed: diasComKcal ? rdInt(gordSum/diasComKcal) : 0,
+      carbMed: diasComMacro ? rdInt(carbSum/diasComMacro) : null,
+      gordMed: diasComMacro ? rdInt(gordSum/diasComMacro) : null,
+      diasBase: totalDias,
       metaProt: metaProt, metaAgua: metaAgua,
       metaKcal: M && M.meta ? Math.round(M.meta) : 0
     };
@@ -25032,7 +25072,7 @@ window.addEventListener('beforeunload',function(){
       ctx.lineTo(pad.left + w, y);
       ctx.stroke();
       var val = maxP - (range * i / 5);
-      ctx.fillText(rd1(val) + ' kg', pad.left - 6, y + 3);
+      ctx.fillText(n1(val) + ' kg', pad.left - 6, y + 3);
     }
 
     // Pontos de data no eixo X (até 6)
@@ -25130,6 +25170,24 @@ window.addEventListener('beforeunload',function(){
 
       var jsPDF = window.jspdf.jsPDF;
       var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      // v3.10.94: a fonte padrão do PDF só conhece o alfabeto latino (cp1252).
+      // Sinais como "maior ou igual", o sinal de menos tipográfico e emojis saíam
+      // como caracteres quebrados. Troca os conhecidos e descarta o resto.
+      (function(){
+        var _texto = doc.text;
+        var troca = { '\u2212':'-', '\u2265':'>=', '\u2264':'<=', '\u2192':'->', '\u00d7':'x', '\u2248':'~', '\u2500':'-', '\u2014':'\u2014' };
+        function limpa(t){
+          if(typeof t !== 'string') return t;
+          return t.replace(/[\u2212\u2265\u2264\u2192\u2248\u2500]/g, function(c){ return troca[c] || ''; })
+                  .replace(/[^\u0000-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac]/g, '')
+                  .replace(/ {2,}/g, ' ');
+        }
+        doc.text = function(t){
+          var args = Array.prototype.slice.call(arguments);
+          args[0] = Array.isArray(t) ? t.map(limpa) : limpa(t);
+          return _texto.apply(doc, args);
+        };
+      })();
       var W = doc.internal.pageSize.getWidth();
       var H = doc.internal.pageSize.getHeight();
       var MARG_L = 45, MARG_R = 45, MARG_T = 50, MARG_B = 50;
@@ -25166,14 +25224,14 @@ window.addEventListener('beforeunload',function(){
       // 5 KPIs em destaque
       y = tituloSecao(doc, 'Resumo do mês', y, MARG_L);
       var cardW = (CONTENT_W - 4*8) / 5;
-      var pesoTxt = kpis.pesoAtual ? rd1(kpis.pesoAtual) + ' kg' : '—';
-      var pesoSub = (kpis.perdaTotal && kpis.perdaTotal > 0) ? ('−' + kpis.perdaTotal + ' kg desde início') :
-                    (kpis.perdaJanela && kpis.perdaJanela > 0 ? ('−' + kpis.perdaJanela + ' kg no mês') : '—');
+      var pesoTxt = kpis.pesoAtual ? n1(kpis.pesoAtual) + ' kg' : '—';
+      var pesoSub = (kpis.perdaTotal && kpis.perdaTotal > 0) ? ('-' + vir(kpis.perdaTotal) + ' kg desde início') :
+                    (kpis.perdaJanela && kpis.perdaJanela > 0 ? ('-' + vir(kpis.perdaJanela) + ' kg no mês') : '—');
       kpiCard(doc, MARG_L + (cardW+8)*0, y, cardW, 'Peso atual', pesoTxt, pesoSub);
       kpiCard(doc, MARG_L + (cardW+8)*1, y, cardW, 'Aplicações', kpis.aplicacoes, 'no mês');
       kpiCard(doc, MARG_L + (cardW+8)*2, y, cardW, 'Check-ins', kpis.aderCheckin + '%', kpis.diasComCheckin + ' de 30 dias');
       kpiCard(doc, MARG_L + (cardW+8)*3, y, cardW, 'Adesão proteína', kpis.aderProt + '%', kpis.metaProt ? ('meta ' + kpis.metaProt + 'g') : '—');
-      kpiCard(doc, MARG_L + (cardW+8)*4, y, cardW, 'Adesão água', kpis.aderAgua + '%', kpis.metaAgua ? ('meta ' + rd1(kpis.metaAgua/1000) + 'L') : '—');
+      kpiCard(doc, MARG_L + (cardW+8)*4, y, cardW, 'Adesão água', kpis.aderAgua + '%', kpis.metaAgua ? ('meta ' + n1(kpis.metaAgua/1000) + ' L') : '—');
       y += 60;
 
       // ─── Medicação ───
@@ -25185,7 +25243,8 @@ window.addEventListener('beforeunload',function(){
       var farm = (dados.caneta.farmaco || '—') + (dados.caneta.dose ? ' — ' + vir(dados.caneta.dose) + ' mg' : '');
       doc.text('Fármaco: ' + farm, MARG_L, y); y += 13;
       doc.text('Frequência: ' + ((dados.caneta.freq === 'diaria' || dados.caneta.freq === 'diária') ? 'Diária' : 'Semanal'), MARG_L, y); y += 13;
-      if(dados.caneta.inicio){ doc.text('Início do tratamento: ' + fmtData(dados.caneta.inicio), MARG_L, y); y += 13; }
+      var _iniPdf = (typeof inicioTratamento === 'function') ? inicioTratamento() : dados.caneta.inicio;
+      if(_iniPdf){ doc.text('Início do tratamento: ' + fmtData(_iniPdf), MARG_L, y); y += 13; }
       if(dados.caneta.tipo){ doc.text('Apresentação: ' + (dados.caneta.tipo === 'frasco' ? 'Frasco manipulado + seringa' : 'Caneta industrial'), MARG_L, y); y += 13; }
       y += 6;
 
@@ -25242,11 +25301,11 @@ window.addEventListener('beforeunload',function(){
       if(kpis.pesoAtual)  { doc.text('Peso atual: ' + vir(rd1(kpis.pesoAtual)) + ' kg', MARG_L, y); y += 12; }
       if(kpis.pesoMeta)   { doc.text('Peso meta: ' + vir(kpis.pesoMeta) + ' kg', MARG_L, y); y += 12; }
       if(kpis.perdaTotal && kpis.perdaTotal > 0){
-        doc.text('Total perdido desde o início: −' + kpis.perdaTotal + ' kg', MARG_L, y); y += 12;
+        doc.text('Total perdido desde o início: -' + vir(kpis.perdaTotal) + ' kg', MARG_L, y); y += 12;
       }
       if(kpis.perdaJanela !== null){
-        var sinal = kpis.perdaJanela > 0 ? '−' : (kpis.perdaJanela < 0 ? '+' : '');
-        doc.text('Variação nos últimos 30 dias: ' + sinal + Math.abs(kpis.perdaJanela) + ' kg', MARG_L, y); y += 12;
+        var sinal = kpis.perdaJanela > 0 ? '-' : (kpis.perdaJanela < 0 ? '+' : '');
+        doc.text('Variação nos últimos 30 dias: ' + sinal + vir(Math.abs(kpis.perdaJanela)) + ' kg', MARG_L, y); y += 12;
       }
       y += 14;
 
@@ -25264,8 +25323,8 @@ window.addEventListener('beforeunload',function(){
       var linhas = [
         ['Calorias (kcal)', kpis.kcalMed, kpis.metaKcal ? (kpis.metaKcal + ' kcal') : '—'],
         ['Proteína (g)', kpis.protMed, kpis.metaProt ? (kpis.metaProt + ' g') : '—'],
-        ['Carboidratos (g)', kpis.carbMed, '—'],
-        ['Gorduras (g)', kpis.gordMed, '—']
+        ['Carboidratos (g)', kpis.carbMed === null ? 'sem registro' : kpis.carbMed, '—'],
+        ['Gorduras (g)', kpis.gordMed === null ? 'sem registro' : kpis.gordMed, '—']
       ];
       doc.setFont('helvetica','bold');
       doc.setTextColor(15, 79, 36);
@@ -25294,9 +25353,9 @@ window.addEventListener('beforeunload',function(){
       doc.setFont('helvetica','normal');
       doc.setFontSize(10.5);
       doc.setTextColor(0, 0, 0);
-      doc.text('Consumo médio: ' + kpis.aguaMed + ' mL/dia (~' + rd1(kpis.aguaMed/1000) + ' L)', MARG_L, y); y += 13;
-      if(kpis.metaAgua){ doc.text('Meta: ' + kpis.metaAgua + ' mL/dia (~' + rd1(kpis.metaAgua/1000) + ' L)', MARG_L, y); y += 13; }
-      doc.text('Adesão à meta (≥85%): ' + kpis.aderAgua + '% dos dias', MARG_L, y); y += 16;
+      doc.text('Consumo médio: ' + kpis.aguaMed + ' mL/dia (~' + n1(kpis.aguaMed/1000) + ' L)', MARG_L, y); y += 13;
+      if(kpis.metaAgua){ doc.text('Meta: ' + kpis.metaAgua + ' mL/dia (~' + n1(kpis.metaAgua/1000) + ' L)', MARG_L, y); y += 13; }
+      doc.text('Adesão à meta (85% ou mais): ' + kpis.aderAgua + '% dos ' + kpis.diasBase + ' dias de uso', MARG_L, y); y += 16;
 
       // ─── Saciedade ───
       y = ensurePage(doc, y, LIMITE_Y - 100, MARG_T);
@@ -27055,7 +27114,7 @@ window.addEventListener('beforeunload',function(){
       mensagem: 'Cem dias de rotina.\nIdentidade cravada.\nNão é mais tentativa.',
       teste: function(S){
         try{
-          var ini = S.caneta && S.caneta.inicio;
+          var ini = inicioTratamento();
           if(!ini) return { atingido:false };
           var d0 = new Date(ini + 'T12:00:00');
           var dias = Math.floor((Date.now() - d0.getTime()) / 86400000);
