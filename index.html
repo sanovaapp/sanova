@@ -6675,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.95';
+var SANOVA_VERSION = '3.10.96';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -8428,6 +8428,10 @@ function fecharCardDia3(){
 
 var AF={Sedentário:1.20,Leve:1.35,Moderada:1.50,Alta:1.70};
 var WBX={Sedentário:0,Leve:200,Moderada:400,Alta:700};
+// v3.10.96: ajuste de água por atividade lido num lugar só. Antes a meta usava
+// o operador "ou 200", que transformava o 0 do sedentário em +200 ml, e a explicação
+// na tela dizia "não acrescenta nada": a conta não fechava (sala #330, ponto 3).
+function aguaAjusteAtividade(nivel){ return (WBX[nivel] !== undefined) ? WBX[nivel] : 200; }
 /* v3.8.4 / v3.9.5: Objetivos do paciente — define multiplicadores de proteína e calorias.
    Recalibragem clínica 02-03/06/2026 (Bruno cravou):
    - Emagrecer: calMult 1.00 -> 0.80 (déficit 20% — antes não criava déficit nenhum!
@@ -9884,7 +9888,7 @@ function calcMetricsAna(){
   var pm=protCalc?protCalc.gramas:Math.round(w*1.6);
   // v3.10.92: mesma conta do app (antes era "GET - 500" e o número mudava ao sair da anamnese)
   var _objAna = (ANA.data.objetivo && OBJETIVOS[ANA.data.objetivo]) ? ANA.data.objetivo : 'emagrecer';
-  return{tmb:tmb,get:tdee,tdee:tdee,meta:metaCaloricaDe(tdee,sex,_objAna).meta,pm:pm,protCalc:protCalc,agua:w*35+(WBX[act]||200)};
+  return{tmb:tmb,get:tdee,tdee:tdee,meta:metaCaloricaDe(tdee,sex,_objAna).meta,pm:pm,protCalc:protCalc,agua:w*35+aguaAjusteAtividade(act)};
 }
 function anaProgresso(p){el('anaFill').style.width=p+'%';}
 </script>
@@ -10590,7 +10594,7 @@ function calcMetrics(){
     pi2:Math.round(pm*1.25),
     protCalc:protCalc,
     pisoAplicado: _mc.pisoAplicado,  // piso fisiológico acionado depois do multiplicador do objetivo
-    agua:w*35+(WBX[S.profile.activityLevel]||200)
+    agua:w*35+aguaAjusteAtividade(S.profile.activityLevel)
   };
 }
 function ultimoPeso(){if(!S.weights.length) return null;return S.weights.slice().sort(porData)[S.weights.length-1].weight;}
@@ -12224,7 +12228,7 @@ function buildCE(){
     kpis.push({l:'Água hoje',v:aH?aH+' ml':'—',h:aP>=80?'Em dia ✓':aH?aP+'% da meta':'Não registrado',c:aP>=80?'ok':aP>=50?'warn':'danger'});
     var pH=dh&&dh.proteinG?dh.proteinG:0,pP=M.pm>0?Math.round((pH/M.pm)*100):0;
     kpis.push({l:'Proteína hoje',v:pH?pH+'g':'—',h:pP>=100?'Meta atingida ✓':pH?pP+'% da meta ('+Math.round(M.pm)+'g)':'Meta: '+Math.round(M.pm)+'g',c:pP>=100?'ok':pP>=70?'warn':'danger'});
-    if(pd){var pC=pd.diff<=0?'danger':pd.diff<=2?'warn':'ok';kpis.push({l:'Próxima dose',v:pd.diff<=0?'HOJE 💉':pd.diff===1?'Amanhã':'Em '+pd.diff+'d',h:pd.date,c:pC});}
+    if(pd){var pC=pd.diff<=0?'danger':pd.diff<=2?'warn':'ok';kpis.push({l:'Próxima dose',v:pd.diff<=0?'HOJE 💉':pd.diff===1?'Amanhã':'Em '+pd.diff+' dias',h:(function(){var _d=new Date(pd.date+'T12:00:00');var _n=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][_d.getDay()];return _n+', '+String(_d.getDate()).padStart(2,'0')+'/'+String(_d.getMonth()+1).padStart(2,'0');})(),c:pC});} // v3.10.96: sem data ISO (sala #330, ponto 1)
     if(S.caneta.faseSac){var sv={ok:'Funcionando ✓',comp:'Comprometida ⚠️',sem:'Ausente 🚨'};var sc={ok:'ok',comp:'warn',sem:'danger'};kpis.push({l:'Saciedade',v:sv[S.caneta.faseSac]||'—',h:'Avaliação recente',c:sc[S.caneta.faseSac]||''});}
   }
   kpis.forEach(function(k){var d=document.createElement('div');d.className='ce-kpi'+(k.c?' '+k.c:'');d.innerHTML='<div class="ce-kl">'+k.l+'</div><div class="ce-kv">'+k.v+'</div><div class="ce-kh">'+k.h+'</div>';grid.appendChild(d);});
@@ -15552,7 +15556,7 @@ function toggleEntendaMeta(){
     // v3.10.31 (Fable Turno 10 P0 água): renderiza a parcela de atividade REAL
     // que M.agua usou. Antes hardcoded "+200ml" — pra Moderada são +400, pra
     // Alta +700, Sedentário +0. Bug abria conta que não fechava com a meta exibida.
-    var ajusteH2O = (typeof WBX !== 'undefined' && WBX[S.profile.activityLevel] !== undefined) ? WBX[S.profile.activityLevel] : 200;
+    var ajusteH2O = aguaAjusteAtividade(S.profile.activityLevel);
     html+='Seu peso atual é <strong>'+nBR(w,1)+'kg</strong>. A fórmula é <strong>35ml × peso corporal</strong>, que resulta em '+(agua-ajusteH2O)+'ml de base. '; // v3.10.95: base = total - ajuste, a conta sempre fecha
     if (ajusteH2O > 0) {
       html+='Com seu nível de atividade <strong>'+ativ.toLowerCase()+'</strong>, adicionamos mais '+ajusteH2O+'ml — total <strong>'+agua+'ml</strong>. ';
@@ -23514,7 +23518,17 @@ function salvarGeminiKey(){
   var m=document.getElementById('geminiKeyModal');
   if(m)m.remove();
 }
-function toast(msg,dur){var t=el('toastEl');if(!t){t=document.createElement('div');t.id='toastEl';t.style.cssText='position:fixed;bottom:calc(108px + var(--safe-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--g700);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;text-align:center;max-width:85vw';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';t.style.pointerEvents='none';t.style.opacity='1';clearTimeout(t._t);clearTimeout(t._t2);t._t=setTimeout(function(){t.style.opacity='0';t._t2=setTimeout(function(){t.style.display='none';},350);},Math.min(dur||2500,6000));}
+function toast(msg,dur){var t=el('toastEl');if(!t){t=document.createElement('div');t.id='toastEl';t.style.cssText='position:fixed;bottom:calc(108px + var(--safe-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--g700);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;text-align:center;max-width:85vw';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';t.style.pointerEvents='none';t.style.opacity='1';t._ate=Date.now()+Math.min(dur||2500,6000)+400;clearTimeout(t._t);clearTimeout(t._t2);t._t=setTimeout(function(){t.style.opacity='0';t._t2=setTimeout(function(){t.style.display='none';},350);},Math.min(dur||2500,6000));}
+
+// v3.10.96: rede de segurança do aviso. Se o temporizador não rodar (aba em
+// segundo plano, navegador economizando bateria), o próximo toque na tela
+// esconde o aviso que já venceu (sala #330, ponto 2).
+document.addEventListener('click', function(){
+  try{ var t=document.getElementById('toastEl'); if(t && t._ate && Date.now()>t._ate){ t.style.opacity='0'; t.style.display='none'; } }catch(e){}
+}, true);
+document.addEventListener('visibilitychange', function(){
+  try{ var t=document.getElementById('toastEl'); if(t && t._ate && Date.now()>t._ate){ t.style.opacity='0'; t.style.display='none'; } }catch(e){}
+});
 
 function btnFeedback(btn,msg,dur){
   if(!btn) return;
