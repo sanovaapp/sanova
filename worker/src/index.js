@@ -92,7 +92,7 @@ export default {
             rl = 'erro';
           }
         }
-        return jsonResponse({ ok: true, version: '1.37.1', rl_probe: rl }, 200, origin, env);
+        return jsonResponse({ ok: true, version: '1.37.2', rl_probe: rl }, 200, origin, env);
       }
 
       // ─── Painel Profissional (Fase 1) ────────────────────────
@@ -1454,7 +1454,7 @@ async function handleMpCancel(request, env, origin) {
   try {
     const sub = await getSubscriptionByUser(sessao.id, env);
     const idMp = sub && sub.mp_preapproval_id;
-    if (!idMp || /^(admin-simulated-|demo-)/.test(idMp)) {
+    if (!idMp || /^(admin-simulated-|demo-|cortesia-)/.test(idMp)) {
       return jsonResponse({ ok: false, error: 'sem_assinatura', message: 'Nao ha assinatura ativa no Mercado Pago para cancelar.' }, 404, origin, env);
     }
     await cancelarPreapproval(idMp, env);

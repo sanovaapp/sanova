@@ -99,6 +99,30 @@ export function rotuloPaciente(nome, patientUserId) {
   return curto ? 'Paciente sem nome (' + curto + ')' : 'Paciente sem nome';
 }
 
+// v1.37.2: o profissional ve tudo da PARTE MEDICA do paciente (decisao do Bruno,
+// 04/12/2026) e nada alem dela. O estado sai do banco inteiro; aqui caem os campos
+// que nao sao clinicos: origem de anuncio, carimbos internos, contato, pagamento.
+// Campo novo de natureza nao clinica deve entrar nestas listas.
+const ESPELHO_FORA_RAIZ = /^(_meta|ownedBy|termo|consent|push|notif|device|token|auth|subscription|assinatura|pagamento|payment|billing|cupom|utm|email|cpf|telefone|phone)/i;
+const ESPELHO_FORA_PERFIL = /(utm|email|cpf|telefone|phone|token|cartao|card|pagamento|payment|endereco|address)/i;
+export function estadoParaEspelho(state) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return state || null;
+  const limpo = {};
+  for (const k of Object.keys(state)) {
+    if (ESPELHO_FORA_RAIZ.test(k)) continue;
+    limpo[k] = state[k];
+  }
+  if (limpo.profile && typeof limpo.profile === 'object' && !Array.isArray(limpo.profile)) {
+    const perfil = {};
+    for (const k of Object.keys(limpo.profile)) {
+      if (ESPELHO_FORA_PERFIL.test(k)) continue;
+      perfil[k] = limpo.profile[k];
+    }
+    limpo.profile = perfil;
+  }
+  return limpo;
+}
+
 export function ehPacienteDemo(email) {
   return typeof email === 'string' && DEMO_PACIENTES.includes(email.trim().toLowerCase());
 }
@@ -725,8 +749,8 @@ export async function handleSpectatorState(request, env, origin) {
     // silencio da sync por silencio clinico e exatamente o erro que a
     // fronteira ("ausencia de alerta != ausencia de risco") existe pra evitar.
     sincronizado_em: row.updated_at || null,
-    // app_state cru — frontend renderiza tudo + esconde controles de registro
-    paciente_state: row.state,
+    // Estado clinico do paciente, sem os campos nao clinicos (estadoParaEspelho).
+    paciente_state: estadoParaEspelho(row.state),
   }, 200, origin, env);
 }
 
