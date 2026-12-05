@@ -5395,7 +5395,7 @@ try{
 
 <!-- ═══ EXERCÍCIO ═══ -->
 <div class="sec" id="sec-exercicio">
-  <div class="pg-title">Exercício resistido</div>
+  <div class="pg-title">Exercício</div>
   <div class="pg-sub">Registre seu treino e acompanhe a semana.</div>
 
   <!-- Card semana — círculos clicáveis -->
@@ -5670,7 +5670,7 @@ try{
   <!-- CONTA / E-MAIL -->
   <div class="card" id="cardContaEmail">
     <div class="ct">📧 E-mail e sessão</div>
-    <div class="cs">Você está logada nesta conta:</div>
+    <div class="cs">Você entrou nesta conta:</div>
     <div id="contaInfo" style="margin-top:14px;font-size:13.5px;color:var(--ink2,#444);line-height:1.7">
       <div>Carregando dados da sessão…</div>
     </div>
@@ -6114,7 +6114,6 @@ try{
           <button class="exp-btn" onclick="toggleExp('ePMin',this)">O que é? <span class="exp-arr">▾</span></button>
           <div class="exp-box" id="ePMin"><strong>Proteína = nutriente, NÃO o peso do alimento.</strong> "100g de proteína" não é "100g de bife".<br><br><strong>📚 Equivalências reais:</strong><br>• Bife magro 100g = ~26g de proteína<br>• Frango grelhado 100g = ~31g<br>• Ovo inteiro = ~6g por unidade<br>• Iogurte grego 100g = ~10g<br>• Whey scoop 30g = ~24g<br><br>Para bater 100g de proteína no dia, você precisa de ~320g de frango OU combinação (2 ovos + 200g frango + 1 iogurte + 1 whey ≈ 108g).</div>
         </div>
-        <div class="kb"><div class="kl">Proteína ideal</div><div class="kv" id="kPIdeal">—</div><div class="kh">10% a 25% acima da meta</div></div>
       </div>
     </div>
   </div>  <div id="dietAccCard" style="display:none;border-radius:14px;overflow:hidden;margin-bottom:10px;border:1px solid var(--cream3)">
@@ -6676,7 +6675,7 @@ var SANOVA_API_URL='https://sanova-api.contatosanovaapp.workers.dev';
 
 // v3.1.55: fonte única da verdade pra versão. Mostra na tela "Sobre" e em logs.
 // IMPORTANTE: bumpar essa string + bumpar sw.js (CACHE_NAME) a cada release.
-var SANOVA_VERSION = '3.10.94';
+var SANOVA_VERSION = '3.10.95';
 
 var S={profile:{sex:'M',age:null,heightCm:null,activityLevel:'Moderada',startDate:'',weightStartKg:null,weightKg:null,weightGoalKg:null},caneta:{farmaco:'',dose:'',freq:'semanal',faseSac:'',inicio:'',ultima:'',diaSem:1,obs:'',tipo:'',apresentacao:'',concRotuloMg:null,concRotuloMl:null,volumeFrasco:null,estoqueAtual:null},ultimaCalc:null,exercMetaSem:3,weights:[],daily:[],applications:[],insights:[],_meta:null,progressao:null,ciclo:null};
 
@@ -9211,8 +9210,8 @@ function anaFinalA(){
       anaMsg('bot','<strong>1. Proteína primeiro.</strong> Em cada refeição, proteína antes de tudo. Com GLP-1 reduzindo o apetite, comer carboidrato primeiro vai saciar sem atingir a meta de proteína. Você perde músculo, não gordura.','clinical');
       setTimeout(function(){
         var M=calcMetricsAna();
-        var copos=M?Math.round(M.agua/250):8;
-        anaMsg('bot','<strong>2. Hidratação rigorosa.</strong> '+(M?'Meta: <strong>'+Math.round(M.agua)+' ml/dia</strong> — '+copos+' copos de 250ml. ':'Meta: 35ml × seu peso. ')+'Urina clara é o indicador. Desidratação imita fome e piora todos os efeitos colaterais.','clinical');
+        var copos=M?Math.ceil(M.agua/250):8;
+        anaMsg('bot','<strong>2. Hidratação rigorosa.</strong> '+(M?'Meta: <strong>'+Math.round(M.agua)+' ml/dia</strong>, cerca de '+copos+' copos de 250 ml. ':'Meta: 35ml × seu peso. ')+'Urina clara é o indicador. Desidratação imita fome e piora todos os efeitos colaterais.','clinical');
         setTimeout(function(){
           anaMsg('bot','<strong>3. Consistência acima de perfeição.</strong> Você não precisa de uma semana perfeita. Precisa de semanas consistentes. O GLP-1 funciona com o tempo — não abandone nas primeiras semanas difíceis.','clinical');
           setTimeout(function(){anaConfirm('Ver meu resumo →', function(){anaDone();});},1200);
@@ -9544,10 +9543,10 @@ function anaDone(){
     {l:'Peso no início',v:ANA.data.pesoInicio?ANA.data.pesoInicio+' kg':'—'},
     {l:'Peso atual',v:ANA.data.pesoAtual?ANA.data.pesoAtual+' kg':'—'},
     {l:'Peso meta',v:ANA.data.pesoMeta?ANA.data.pesoMeta+' kg':'—'},
-    {l:'Já perdeu',v:perd&&perd>0?'−'+rd(perd,1)+' kg 🎉':perd===0?'Início hoje':'—',cls:perd>0?'green':''},
+    {l:'Já perdeu',v:perd&&perd>0?'−'+nBR(perd,1)+' kg 🎉':perd===0?'Início hoje':'—',cls:perd>0?'green':''},
     {l:'Meta calórica',v:M?Math.round(M.meta)+' kcal/dia':'—'},
     {l:'Meta proteína',v:M?Math.round(M.pm)+'g/dia':'—'},
-    {l:'Meta água',v:M?Math.round(M.agua/250).toFixed(0)+' copos ('+Math.round(M.agua)+'ml)':'—'}
+    {l:'Meta água',v:M?Math.round(M.agua)+' ml (cerca de '+Math.ceil(M.agua/250)+' copos)':'—'}
   ];
   var rHtml=rows.map(function(r){
     return '<div class="ana-done-row"><span class="ana-done-lbl">'+r.l+'</span><span class="ana-done-val'+(r.cls?' '+r.cls:'')+'" >'+r.v+'</span></div>';
@@ -9563,7 +9562,7 @@ function anaDone(){
   }
   if(M){
     orient.push('🥩 Priorize <strong>'+Math.round(M.pm)+'g de proteína por dia</strong> — essencial para não perder músculo.');
-    orient.push('💧 Beba pelo menos <strong>'+Math.round(M.agua/250)+' copos de água</strong> ('+Math.round(M.agua)+'ml) todos os dias.');
+    orient.push('💧 Beba pelo menos <strong>'+Math.round(M.agua)+' ml de água</strong> (cerca de '+Math.ceil(M.agua/250)+' copos) todos os dias.');
     orient.push('🎯 Sua meta calórica é <strong>'+Math.round(M.meta)+' kcal/dia</strong>. Qualquer valor abaixo disso já emagrece.');
   }
   orient.push('💪 Exercício resistido (musculação, elástico, pilates) 2×/semana preserva seu músculo.');
@@ -10516,11 +10515,11 @@ function explicarMetaProteica(p){
   if(!p) return '';
   var partes = [];
   partes.push('Massa magra estimada: <strong>' + p.lbm + ' kg</strong> (fórmula Boer)');
-  partes.push('Coeficiente: <strong>' + p.coef + ' g/kg</strong> de massa magra');
+  partes.push('Coeficiente: <strong>' + nBR(p.coef,1) + ' g/kg</strong> de massa magra');
   partes.push('Composição: ' + p.base + ' base por idade' +
               (p.modAtiv > 0 ? ' + ' + p.modAtiv + ' atividade' : '') +
               (p.modResist > 0 ? ' + ' + p.modResist + ' resistido' : ''));
-  if(p.pisoUsado) partes.push('Piso de segurança aplicado: peso ideal (' + p.pesoIdeal + ' kg) × 1.0');
+  if(p.pisoUsado) partes.push('Piso de segurança aplicado: peso ideal (' + p.pesoIdeal + ' kg) × 1,0');
   return partes.join('<br>');
 }
 
@@ -11159,14 +11158,14 @@ function renderAplicacaoCheckin(){
     html += '<div class="aplic-row"><div class="aplic-ic">✓</div>'+
       '<div class="aplic-body">'+
         '<div class="aplic-tag aplic-tag-ok">APLICADO HOJE</div>'+
-        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+'</div>'+
+        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'')+'</div>'+
         '<div class="aplic-sub">Próxima dose: '+(function(){var _p=proxDose();if(!_p) return freq==='diaria'?'amanhã':'em 7 dias';return _p.diff<=0?'hoje':_p.diff===1?'amanhã':'em '+_p.diff+' dias';})()+'</div>'+
       '</div></div>';
   } else if(contexto === 'pendente_diaria'){
     html += '<div class="aplic-row"><div class="aplic-ic">'+farmIc+'</div>'+
       '<div class="aplic-body">'+
         '<div class="aplic-tag">APLICAÇÃO DIÁRIA</div>'+
-        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+'</div>'+
+        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'')+'</div>'+
         '<div class="aplic-sub">Aplique hoje. 1 toque para registrar.</div>'+
       '</div></div>'+
       '<div class="aplic-actions">'+
@@ -11178,7 +11177,7 @@ function renderAplicacaoCheckin(){
       '<div class="aplic-body">'+
         '<div class="aplic-tag">DIA DA APLICAÇÃO</div>'+
         '<div class="aplic-ttl">Hoje é dia da sua dose</div>'+
-        '<div class="aplic-sub">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+' — semanal</div>'+
+        '<div class="aplic-sub">'+farm+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'')+' — semanal</div>'+
       '</div></div>'+
       '<div class="aplic-actions">'+
         '<button class="aplic-btn primary" onclick="registrarAplicacaoHoje()">✓ Já apliquei agora</button>'+
@@ -11191,14 +11190,14 @@ function renderAplicacaoCheckin(){
       '<div class="aplic-body">'+
         '<div class="aplic-tag">PRÓXIMA DOSE</div>'+
         '<div class="aplic-ttl">Em '+diasFalta+(diasFalta===1?' dia':' dias')+'</div>'+
-        '<div class="aplic-sub">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+'</div>'+
+        '<div class="aplic-sub">'+farm+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'')+'</div>'+
       '</div></div>';
   } else if(contexto === 'atrasada_diaria' || contexto === 'atrasada_semanal'){
     var diasAtraso = freq==='diaria' ? (diasDesde - 1) : (diasDesde - 7);
     html += '<div class="aplic-row"><div class="aplic-ic">⚠️</div>'+
       '<div class="aplic-body">'+
         '<div class="aplic-tag aplic-tag-warn">DOSE ATRASADA</div>'+
-        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+S.caneta.dose+' mg':'')+'</div>'+
+        '<div class="aplic-ttl">'+farm+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'')+'</div>'+
         '<div class="aplic-sub">'+(diasAtraso>0?'Atrasada há '+diasAtraso+(diasAtraso===1?' dia':' dias'):'Aplique assim que possível')+'</div>'+
       '</div></div>'+
       '<div class="aplic-actions">'+
@@ -11351,7 +11350,7 @@ function registrarAplicacaoHoje(){
     var diasAtras = Math.round((d2 - d1) / 86400000);
     if(diasAtras > 2){
       var farm = S.caneta.farmaco || 'medicação';
-      var doseTxt = S.caneta.dose ? S.caneta.dose + ' mg' : '';
+      var doseTxt = S.caneta.dose ? fmtDoseMg(S.caneta.dose) : '';
       var msg = '⚠️ Confirme: você aplicou '+farm+' '+doseTxt+' há '+diasAtras+' dias ('+_formatarDataReg(dataAplicacao)+')?\n\nIsso altera o cronograma da próxima dose.';
       if(!confirm(msg)) return;
     }
@@ -11388,7 +11387,7 @@ function registrarAplicacaoHoje(){
   // Reset data pra hoje
   _setDataReg('dose', hojeStr);
   salvar();
-  toast('✓ Aplicação registrada' + (retroativo ? ' em ' + _formatarDataReg(dataAplicacao) : '') + ' — ' + S.caneta.farmaco + (S.caneta.dose?' '+S.caneta.dose+' mg':''), 3500);
+  toast('✓ Aplicação registrada' + (retroativo ? ' em ' + _formatarDataReg(dataAplicacao) : '') + ' — ' + S.caneta.farmaco + (S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):''), 3500);
   renderAplicacaoCheckin();
   // Re-render geral pra atualizar dashboard se voltar
   if(typeof verificarTermoUso === 'function') verificarTermoUso();
@@ -11422,7 +11421,7 @@ function lembrarMaisTarde(){
 function buildNarr(M,rl,perd,dh,pd){
   var h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   var sem=semanaTratamentoDisplay(),semStr=sem!==null?'Semana '+sem+' de tratamento':'';
-  var perdStr=perd?rd(perd,1)+' kg perdidos':'';
+  var perdStr=perd?nBR(perd,1)+' kg perdidos':'';
   if(!M) return{tag:'SEU PAINEL',msg:'Configure seu perfil para acompanhamento personalizado.',det:'',btn:false};
   if(!S.weights.length) return{tag:'PRIMEIROS PASSOS',msg:'Vamos começar registrando seu peso de hoje.',det:'Com o peso registrado, calculo suas metas exatas.',btn:false};
   var rh=classificar(rl,M.perda);
@@ -11431,7 +11430,7 @@ function buildNarr(M,rl,perd,dh,pd){
   var aStr=apc>=80?'Hidratação em dia ✓':apc>0?'Hidratação abaixo da meta.':'Registre sua água no próximo check-in.';
   var msg,det;
   if(rh&&rl!==null){
-    if(rh.bar==='sbar-green'){msg='Você está no caminho certo.'+(perdStr?' '+perdStr+'.':'');det='Ritmo: '+rd(rl,2)+' kg/semana. '+aStr+(semStr?' '+semStr+'.':'');}
+    if(rh.bar==='sbar-green'){msg='Você está no caminho certo.'+(perdStr?' '+perdStr+'.':'');det='Ritmo: '+nBR(rl,2)+' kg/semana. '+aStr+(semStr?' '+semStr+'.':'');}
     else if(rh.bar==='sbar-warn'){msg='O peso está estável — normal e passageiro.';det='Platôs acontecem. Revise proteína e hidratação.'+(perdStr?' '+perdStr+'.':'')+(semStr?' '+semStr+'.':'');}
     else{msg='O peso subiu levemente — vamos entender.';det='Causas comuns: sal, álcool ou sono ruim.'+(semStr?' '+semStr+'.':'');}
   }else{msg='Acompanhamento ativo.';det='Registre 8+ pesagens para ver a tendência real.'+(semStr?' '+semStr+'.':'');}
@@ -11996,7 +11995,7 @@ function _leituraClinicaSemana(M){
         // Não contar dias futuros
         if(dStr > hoje()) break;
         var dh = (S.daily || []).find(function(x){ return x.date === dStr; });
-        if(dh && dh.exercicio && dh.exercicio !== 'nao') exercSem++;
+        if(dh && ehResistido(dh.exercicio)) exercSem++; // v3.10.95: o texto fala em "treinos de força"
       }
     }
   }catch(e){ console.warn('[Sanova] exercSem semana atual:', e); }
@@ -12024,26 +12023,26 @@ function _leituraClinicaSemana(M){
   // CENÁRIO 1: VITÓRIA — perdeu peso preservando músculo
   if(perdaKg !== null && perdaKg >= 0.3 && protPctMedio >= 80 && exercSem >= 2){
     tipo = 'VITORIA_SEM';
-    narrativa = 'Semana excelente! 🌿 Você perdeu ' + rd(perdaKg, 1) + ' kg, manteve proteína em ' + protPctMedio + '% (média) e fez ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força. Esse é o tripé do "emagreça sem murchar" — provavelmente foi gordura que saiu, não músculo.';
+    narrativa = 'Semana excelente! 🌿 Você perdeu ' + nBR(perdaKg,1) + ' kg, manteve proteína em ' + protPctMedio + '% (média) e fez ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força. Esse é o tripé do "emagreça sem murchar" — provavelmente foi gordura que saiu, não músculo.';
     recomendacao = 'Continua exatamente assim. Esse padrão preserva massa magra e mantém o metabolismo ativo.';
   }
   // CENÁRIO 2: ALERTA — perdeu peso mas com proteína baixa (provável perda de músculo)
   else if(perdaKg !== null && perdaKg >= 0.3 && protPctMedio < 70){
     tipo = 'ALERTA_SEM';
-    narrativa = 'Você perdeu ' + rd(perdaKg, 1) + ' kg essa semana — números bonitos na balança. Mas tô preocupado: sua proteína ficou em ' + protPctMedio + '% (média). Em GLP-1 com proteína baixa, parte do peso perdido provavelmente foi massa magra, não só gordura.';
+    narrativa = 'Você perdeu ' + nBR(perdaKg,1) + ' kg essa semana — números bonitos na balança. Mas tô preocupado: sua proteína ficou em ' + protPctMedio + '% (média). Em GLP-1 com proteína baixa, parte do peso perdido provavelmente foi massa magra, não só gordura.';
     recomendacao = 'Próxima semana, foco em proteína: meta é ' + Math.round(M.pm) + 'g por dia. Ovos, frango, peixe, iogurte grego e whey são suas armas.';
   }
   // CENÁRIO 3: ALERTA — perdeu peso e proteína OK, mas sem exercício (perda muscular sutil)
   else if(perdaKg !== null && perdaKg >= 0.3 && protPctMedio >= 70 && exercSem === 0){
     tipo = 'ALERTA_SEM';
-    narrativa = 'Você perdeu ' + rd(perdaKg, 1) + ' kg, proteína em ' + protPctMedio + '% — bom! Mas zero treinos de força essa semana. Sem estímulo muscular, mesmo com proteína boa, o corpo pode começar a soltar massa magra.';
+    narrativa = 'Você perdeu ' + nBR(perdaKg,1) + ' kg, proteína em ' + protPctMedio + '% — bom! Mas zero treinos de força essa semana. Sem estímulo muscular, mesmo com proteína boa, o corpo pode começar a soltar massa magra.';
     recomendacao = 'Tenta encaixar 2-3 sessões na próxima semana. Pode ser musculação, calistenia, até elásticos em casa.';
   }
   // CENÁRIO 4: REGRESSÃO — ganhou peso
   else if(perdaKg !== null && perdaKg < -0.3){
     tipo = 'REGRESSAO_SEM';
     var ganho = Math.abs(perdaKg);
-    narrativa = 'Você subiu ' + rd(ganho, 1) + ' kg essa semana. Antes de se cobrar, lembra: balança oscila por água, sódio, ciclo, intestino. Mas ' + (ganho >= 1 ? 'isso é mais do que oscilação normal.' : 'vamos olhar com atenção.');
+    narrativa = 'Você subiu ' + nBR(ganho,1) + ' kg essa semana. Antes de se cobrar, lembra: balança oscila por água, sódio, ciclo, intestino. Mas ' + (ganho >= 1 ? 'isso é mais do que oscilação normal.' : 'vamos olhar com atenção.');
     if(deficitMedio !== null && deficitMedio < 0){
       narrativa += ' Combinado com superávit calórico médio (consumiu mais do que gastou), parte desse ganho pode ser gordura nova.';
     }
@@ -12061,13 +12060,13 @@ function _leituraClinicaSemana(M){
   // CENÁRIO 6: VITÓRIA PARCIAL — perdeu peso, proteína OK, exercício OK mas perda pequena
   else if(perdaKg !== null && perdaKg >= 0.1 && protPctMedio >= 70){
     tipo = 'VITORIA_SEM';
-    narrativa = 'Você perdeu ' + rd(perdaKg, 1) + ' kg, proteína em ' + protPctMedio + '%, ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força. Não foi uma queda grande, mas foi do jeito certo — músculo protegido.';
+    narrativa = 'Você perdeu ' + nBR(perdaKg,1) + ' kg, proteína em ' + protPctMedio + '%, ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força. Não foi uma queda grande, mas foi do jeito certo — músculo protegido.';
     recomendacao = 'Mantém o padrão. Em GLP-1, sustentável > rápido.';
   }
   // FALLBACK
   else {
     tipo = 'ESTABILIDADE_SEM';
-    narrativa = 'Semana com sinais mistos: ' + (perdaKg !== null ? (perdaKg >= 0 ? '−' : '+') + rd(Math.abs(perdaKg), 1) + ' kg, ' : '') + 'proteína em ' + protPctMedio + '% (média), ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força.';
+    narrativa = 'Semana com sinais mistos: ' + (perdaKg !== null ? (perdaKg >= 0 ? '−' : '+') + nBR(Math.abs(perdaKg),1) + ' kg, ' : '') + 'proteína em ' + protPctMedio + '% (média), ' + exercSem + (exercSem === 1 ? ' treino' : ' treinos') + ' de força.';
     recomendacao = 'Sem alarme, mas vale revisar consistência: proteína, água, exercício resistido.';
   }
 
@@ -12194,7 +12193,7 @@ function buildCE(){
   var perd=sw&&cw&&sw>cw?sw-cw:null,pd=proxDose(),dh=getDH(),sem=semanaTratamentoDisplay();
   var h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   el('ceTitle').textContent=M?s+(S.caneta.farmaco&&sem!==null?' — Semana '+sem+' de tratamento':''):'Configure seu perfil';
-  el('ceSub').textContent=S.caneta.farmaco?(S.caneta.farmaco+(S.caneta.dose?' · '+S.caneta.dose:'')):'Tratamento não configurado';
+  el('ceSub').textContent=S.caneta.farmaco?(S.caneta.farmaco+(S.caneta.dose?' · '+fmtDoseMg(S.caneta.dose):'')):'Tratamento não configurado';
 
   // v3.1.43: renderizar leituras clínicas (dia + semana) no topo
   try{
@@ -12207,10 +12206,10 @@ function buildCE(){
   var grid=el('ceGrid');grid.innerHTML='';
   var kpis=[];
   if(M&&S.weights.length){
-    kpis.push({l:'Peso atual',v:rd(cw,1)+' kg',h:sw?'Início: '+rd(sw,1)+' kg':'—',c:'ok'});
-    kpis.push({l:'Perdido total',v:perd?'−'+rd(perd,1)+' kg':'—',h:perd?'Desde o início ✓':'Registre peso inicial',c:perd?'ok':'warn'});
+    kpis.push({l:'Peso atual',v:nBR(cw,1)+' kg',h:sw?'Início: '+nBR(sw,1)+' kg':'—',c:'ok'});
+    kpis.push({l:'Perdido total',v:perd?'−'+nBR(perd,1)+' kg':(sw&&cw?'0,0 kg':'—'),h:perd?'Desde o início ✓':(sw&&cw?(cw>sw?'Acima do peso inicial':'Ponto de partida registrado'):'Registre peso inicial'),c:(perd||(sw&&cw&&cw<=sw))?'ok':'warn'}); // v3.10.95
     var ritmoC='ok',ritmoV='—',ritmoH='Registre 8+ pesagens';
-    if(rl!==null){ritmoV=rd(rl,2)+' kg/sem';if(rl>=0.3){ritmoC='ok';ritmoH='Ritmo dentro do esperado ✓';}else if(rl>=-0.1){ritmoC='warn';ritmoH='Platô — revise proteína e água';}else{ritmoC='danger';ritmoH='Revise sal, álcool e sono';}}
+    if(rl!==null){ritmoV=nBR(rl,2)+' kg/sem';if(rl>=0.3){ritmoC='ok';ritmoH='Ritmo dentro do esperado ✓';}else if(rl>=-0.1){ritmoC='warn';ritmoH='Platô — revise proteína e água';}else{ritmoC='danger';ritmoH='Revise sal, álcool e sono';}}
     if(S.weights.length>=3) kpis.push({l:'Ritmo real',v:ritmoV,h:ritmoH,c:ritmoC});
     // v3.9.30: M.def foi zerado na refactor v3.1.41 (saldoDoDia calcula vivo).
     // Hint passa a usar saldoDoDia(hoje()).deficit pra dado real.
@@ -12439,7 +12438,7 @@ function metaAddAgua(ml){
   if(i>=0)S.daily[i]=n;else S.daily.push(n);
   salvar();renderMetaDia();renderQuatroGauges();renderResumoDiario();verificarMetaBatida();
   if(typeof renderAneisDia==='function') try{ renderAneisDia(); }catch(e){}
-  toast('💧 +'+(ml>=1000?(ml/1000)+'L':ml+'ml')+' registrado!');
+  toast('💧 +'+(ml>=1000?String(ml/1000).replace('.',',')+' L':ml+' ml')+' de água registrados');
 }
 function toggleLeiaTodoDia(){
   var b=el('leiaTodoDiaBody');var a=el('leiaTodoDiaArr');var lbl=el('leiaTodoDiaLabel');if(!b)return;
@@ -12556,6 +12555,51 @@ var EXOPS_COMPLETO = [
   {v:'pular_corda',  l:'🪃 Pular corda',         tipo:'A', met:10.0, desc:'Alta intensidade, aeróbico'},
   {v:'nao',          l:'❌ Não treinei',          tipo:'N', met:0,    desc:'Dia de descanso'}
 ];
+// v3.10.95: resistido e aeróbico são coisas diferentes, e o gasto depende da duração.
+function tipoExercicio(v){
+  if(!v || v === 'nao') return 'N';
+  var o = EXOPS_COMPLETO.find(function(x){ return x.v === v; });
+  return o ? o.tipo : 'A';
+}
+function ehResistido(v){ return tipoExercicio(v) === 'R'; }
+function nomeExercicio(v){
+  var o = EXOPS_COMPLETO.find(function(x){ return x.v === v; });
+  var l = o ? o.l : (v === 'outro' ? 'Exercício' : String(v || 'Exercício'));
+  return l.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+}
+// Pergunta a duração e devolve os minutos em cb(min).
+function pedirDuracaoExerc(op, cb){
+  try{
+    var velho = document.getElementById('exercDurOv'); if(velho) velho.remove();
+    var ov = document.createElement('div');
+    ov.id = 'exercDurOv';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.55)';
+    var cx = document.createElement('div');
+    cx.style.cssText = 'background:#fff;color:#14331f;border-radius:18px;padding:20px 18px;max-width:340px;width:100%;text-align:center';
+    var h = document.createElement('div');
+    h.style.cssText = 'font-size:16px;font-weight:800;margin-bottom:4px';
+    h.textContent = nomeExercicio(op.v || op) + ': quanto tempo?';
+    var sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12.5px;color:#4b6355;margin-bottom:14px';
+    sub.textContent = 'O gasto estimado acompanha a duração.';
+    var grade = document.createElement('div');
+    grade.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px';
+    [15,30,45,60,90,120].forEach(function(m){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = m + ' min';
+      b.style.cssText = 'padding:13px 6px;border-radius:12px;border:1.5px solid #cfe3d6;background:#f3faf5;color:#14331f;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer';
+      b.onclick = function(){ ov.remove(); cb(m); };
+      grade.appendChild(b);
+    });
+    var canc = document.createElement('button');
+    canc.type = 'button'; canc.textContent = 'Cancelar';
+    canc.style.cssText = 'margin-top:12px;width:100%;padding:11px;border-radius:12px;border:none;background:transparent;color:#4b6355;font-size:13.5px;font-family:inherit;cursor:pointer';
+    canc.onclick = function(){ ov.remove(); };
+    cx.appendChild(h); cx.appendChild(sub); cx.appendChild(grade); cx.appendChild(canc);
+    ov.appendChild(cx); document.body.appendChild(ov);
+  }catch(e){ cb(60); }
+}
 function calcDeficitExerc(v, minutos){
   var op=EXOPS_COMPLETO.find(function(x){return x.v===v;});
   if(!op||op.met===0) return 0;
@@ -12596,7 +12640,7 @@ function abrirExercDiaAnterior(dateStr,nomeDia){
     b.onclick=function(){
       b.style.background='var(--g500)';b.style.color='#fff';b.style.borderColor='var(--g500)';
       b.innerHTML=op.l+' ✅';
-      setTimeout(function(){salvarExercDia(dateStr,nomeDia,op,modal);},350);
+      setTimeout(function(){pedirDuracaoExerc(op,function(min){salvarExercDia(dateStr,nomeDia,op,modal,min);});},200);
     };
     rGrid.appendChild(b);
   });
@@ -12618,7 +12662,7 @@ function abrirExercDiaAnterior(dateStr,nomeDia){
     b.onclick=function(){
       b.style.background='rgba(110,231,183,.2)';b.style.borderColor='rgba(110,231,183,.6)';b.style.color='#0369a1';
       b.innerHTML=op.l+' ✅';
-      setTimeout(function(){salvarExercDia(dateStr,nomeDia,op,modal);},350);
+      setTimeout(function(){pedirDuracaoExerc(op,function(min){salvarExercDia(dateStr,nomeDia,op,modal,min);});},200);
     };
     aGrid.appendChild(b);
   });
@@ -12640,7 +12684,8 @@ function abrirExercDiaAnterior(dateStr,nomeDia){
   document.body.appendChild(modal);
 }
 
-function salvarExercDia(dateStr,nomeDia,op,modal){
+function salvarExercDia(dateStr,nomeDia,op,modal,minutos){
+  var _min = (op && op.v !== 'nao') ? (minutos || 60) : 0; // v3.10.95: duração informada
   // v3.1.24 FIX: fechar modal IMEDIATAMENTE antes de qualquer outra coisa.
   // Antes: render() podia dar exception e o modal ficava preso aberto.
   try{
@@ -12659,12 +12704,13 @@ function salvarExercDia(dateStr,nomeDia,op,modal){
   // Agora salvar e renderizar (cada passo isolado pra não derrubar os outros)
   try{
     var idx = S.daily.findIndex(function(x){return x.date===dateStr;});
-    var deficit = calcDeficitExerc(op.v, 60);
+    var deficit = calcDeficitExerc(op.v, _min || 60);
     if(idx >= 0){
       S.daily[idx].exercicio = op.v;
+      S.daily[idx].exercMin = _min;
       S.daily[idx].exercDeficit = deficit;
     } else {
-      S.daily.push({date:dateStr, exercicio:op.v, exercDeficit:deficit});
+      S.daily.push({date:dateStr, exercicio:op.v, exercMin:_min, exercDeficit:deficit});
     }
     var ok = salvar();
     if(!ok) toast('⚠️ Erro ao salvar. Tente novamente.');
@@ -12681,9 +12727,9 @@ function salvarExercDia(dateStr,nomeDia,op,modal){
   try{ renderQuatroGauges(); }catch(e){ console.warn('[Sanova/exerc] renderQuatroGauges:', e); }
   try{ if(typeof render==='function') render(); }catch(e){ console.warn('[Sanova/exerc] render:', e); }
 
-  var deficit = (typeof calcDeficitExerc === 'function') ? calcDeficitExerc(op.v, 60) : 0;
-  var kcalMsg = deficit > 0 ? ' (−' + deficit + ' kcal estimado)' : '';
-  toast(op.v === 'nao' ? nomeDia+': descanso registrado ✅' : '💪 ' + op.l + ' registrado!' + kcalMsg);
+  var deficit = (typeof calcDeficitExerc === 'function') ? calcDeficitExerc(op.v, _min || 60) : 0;
+  var kcalMsg = deficit > 0 ? ' (cerca de ' + deficit + ' kcal)' : '';
+  toast(op.v === 'nao' ? nomeDia+': descanso registrado ✅' : 'Registrado: ' + nomeExercicio(op.v) + ' · ' + _min + ' min' + kcalMsg);
 }
 function renderExercicioTela(){
   var diasNm=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
@@ -12841,7 +12887,10 @@ function renderExercicioCard(){
       fb.innerHTML='Tudo bem — um dia de descanso faz parte. 🙏<br>Mas lembre: seu músculo precisa de estímulo para sobreviver ao emagrecimento. <strong>Qualquer movimento conta.</strong> Amanhã é uma nova chance.';
     } else {
       fb.style.cssText='margin-top:12px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.6;display:block;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:var(--ink)';
-      fb.innerHTML='💪 Incrível! Exercício resistido é o melhor aliado do GLP-1. <strong>Você está preservando o que importa.</strong> Seu músculo agradece!';
+      // v3.10.95: elogio conforme o tipo (caminhada não é treino resistido)
+      fb.innerHTML = ehResistido(selecionado)
+        ? '💪 Treino de força registrado. <strong>É o estímulo que mais protege o músculo durante o emagrecimento.</strong>'
+        : '🚶 Aeróbico registrado. <strong>Movimento conta.</strong> Para proteger o músculo, combine com treino de força na semana.';
     }
   } else if(fb){
     fb.style.display='none';
@@ -12849,17 +12898,20 @@ function renderExercicioCard(){
 }
 
 function salvarExercicio(id){
+  // v3.10.95: pergunta a duração (menos para "não treinei") e grava o gasto proporcional
+  if(id === 'nao') return _salvarExercicioCom(id, 0);
+  pedirDuracaoExerc({v:id}, function(min){ _salvarExercicioCom(id, min); });
+}
+function _salvarExercicioCom(id, _min){
   var d=hoje();
   var existing=S.daily.find(function(x){return x.date===d;})||{};
-  var entry=Object.assign({},existing,{date:d,exercicio:id});
+  var entry=Object.assign({},existing,{date:d,exercicio:id,exercMin:_min,exercDeficit:(id==='nao'?0:calcDeficitExerc(id,_min||60))});
   var i=S.daily.findIndex(function(x){return x.date===d;});if(i>=0) S.daily[i]=entry;else S.daily.push(entry);
   salvar();
   renderExercicioCard();
   renderExercicioSemanal();
   // v3.1.11: feedback + voltar ao painel automaticamente
-  var nomes={musculacao:'Musculação',caminhada:'Caminhada',corrida:'Corrida',bike:'Bike',natacao:'Natação',funcional:'Funcional',outro:'Exercício',nao:'Sem exercício'};
-  var nome = nomes[id] || 'Exercício';
-  if(typeof toast === 'function') toast('💪 ' + nome + ' registrado!', 1600);
+  if(typeof toast === 'function') toast(id === 'nao' ? 'Dia de descanso registrado' : 'Registrado: ' + nomeExercicio(id) + ' · ' + _min + ' min', 1800);
   setTimeout(function(){
     if(typeof go === 'function') go('dashboard');
   }, 800);
@@ -13514,7 +13566,7 @@ function addAgua(ml){
   el('ciAgua').value=c+ml;
   var copos=Math.round((c+ml)/250);
   var disp=el('aguaCoposDisplay');
-  if(disp) disp.textContent=copos+' copo'+(copos!==1?'s':'')+ ' ('+((c+ml)/1000).toFixed(1)+'L)';
+  if(disp) disp.textContent=copos+' copo'+(copos!==1?'s':'')+ ' ('+((c+ml)/1000).toFixed(1).replace('.',',')+' L)';
 }
 function salvarAgua(){
   var d=hoje();
@@ -14208,13 +14260,17 @@ function renderExercRapidoOpcoes(){
     btn.style.cssText='padding:7px 14px;border-radius:8px;border:none;font-family:var(--ss);font-size:12px;font-weight:600;cursor:pointer;width:100%;text-align:left;'
       +(sel?'background:rgba(232,200,120,.3);color:#e8c878;':'background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);');
     btn.onclick=function(){
-      var e2=S.daily.find(function(x){return x.date===d;})||{};
-      var n=Object.assign({},e2,{date:d,exercicio:op.v});
-      var i=S.daily.findIndex(function(x){return x.date===d;});
-      if(i>=0)S.daily[i]=n;else S.daily.push(n);
-      salvar();renderQuatroGauges();renderExercicioSemanal();
-      var p2=el('exercRapidoPanel');if(p2)p2.style.display='none';
-      toast(op.v==='nao'?'Registrado — amanhã é outro dia':'💪 '+op.l+' registrado!');
+      var _grava=function(_min){
+        var e2=S.daily.find(function(x){return x.date===d;})||{};
+        var n=Object.assign({},e2,{date:d,exercicio:op.v,exercMin:_min,exercDeficit:(op.v==='nao'?0:calcDeficitExerc(op.v,_min||60))});
+        var i=S.daily.findIndex(function(x){return x.date===d;});
+        if(i>=0)S.daily[i]=n;else S.daily.push(n);
+        salvar();renderQuatroGauges();renderExercicioSemanal();
+        var p2=el('exercRapidoPanel');if(p2)p2.style.display='none';
+        toast(op.v==='nao'?'Registrado — amanhã é outro dia':'Registrado: '+nomeExercicio(op.v)+' · '+_min+' min');
+      };
+      // v3.10.95: mesma pergunta de duração das outras telas
+      if(op.v==='nao') _grava(0); else pedirDuracaoExerc(op,_grava);
     };
     wrap.appendChild(btn);
   });
@@ -14609,7 +14665,7 @@ function _configProtBarPorPeso(M, protHoje){
     escalaMax: escalaMax,
     // 3 zonas → 4 pontos. Marker interpola linearmente dentro de cada trecho.
     pontos:  [0, zSarc, zManu, escalaMax],
-    labels:  ['Sarcopenia', 'Manutenção', '✅ Ganho'],
+    labels:  ['Sarcopenia', 'Manutenção', protHoje > 0 ? '✅ Ganho' : 'Meta'], // v3.10.95: sem "Ganho" com 0 g
     lblCor:  ['rgba(220,150,130,.85)', 'rgba(232,200,120,.85)', 'rgba(74,222,128,.95)'],
     faixaCor:['rgba(243,168,138,.30)', 'rgba(232,200,120,.30)', 'rgba(74,222,128,.35)'],
     // Escala embaixo: 4 marcadores (0, zSarc, zManu, escalaMax)
@@ -15333,7 +15389,7 @@ function renderPilares(){
   if(elPctA) elPctA.textContent = aguaPct + '%';
   var elValA = document.getElementById('pilarAguaVal');
   if(elValA){
-    if(aguaHoje > 0) elValA.textContent = (aguaHoje/1000).toFixed(1) + 'L de ' + (aguaMeta/1000).toFixed(1) + 'L';
+    if(aguaHoje > 0) elValA.textContent = (aguaHoje/1000).toFixed(1).replace('.',',') + ' L de ' + (aguaMeta/1000).toFixed(1).replace('.',',') + ' L';
     else elValA.textContent = 'Toque para registrar';
   }
 
@@ -15497,7 +15553,7 @@ function toggleEntendaMeta(){
     // que M.agua usou. Antes hardcoded "+200ml" — pra Moderada são +400, pra
     // Alta +700, Sedentário +0. Bug abria conta que não fechava com a meta exibida.
     var ajusteH2O = (typeof WBX !== 'undefined' && WBX[S.profile.activityLevel] !== undefined) ? WBX[S.profile.activityLevel] : 200;
-    html+='Seu peso atual é <strong>'+nBR(w,1)+'kg</strong>. A fórmula é <strong>35ml × peso corporal</strong>, que resulta em '+(w*35).toFixed(0)+'ml de base. ';
+    html+='Seu peso atual é <strong>'+nBR(w,1)+'kg</strong>. A fórmula é <strong>35ml × peso corporal</strong>, que resulta em '+(agua-ajusteH2O)+'ml de base. '; // v3.10.95: base = total - ajuste, a conta sempre fecha
     if (ajusteH2O > 0) {
       html+='Com seu nível de atividade <strong>'+ativ.toLowerCase()+'</strong>, adicionamos mais '+ajusteH2O+'ml — total <strong>'+agua+'ml</strong>. ';
     } else {
@@ -15519,7 +15575,7 @@ function toggleEntendaMeta(){
         var coefStr=pc.coef.toFixed(1).replace('.', ',');
         html+='Seu objetivo é <strong>'+objCfg2.label.toLowerCase()+'</strong>, que aplica <strong>'+coefStr+'g por kg de massa magra</strong>. ';
         html+='Sua massa magra estimada (fórmula Boer, a partir de altura e sexo) é <strong>'+nBR(pc.lbm,1)+'kg</strong>. ';
-        html+='Conta: <strong>'+coefStr+' × '+pc.lbm.toFixed(1)+' = '+prot+'g</strong>. ';
+        html+='Conta: <strong>'+coefStr+' × '+pc.lbm.toFixed(1).replace('.',',')+' = '+prot+'g</strong>. ';
       }
     } else {
       html+='Meta calculada a partir do seu peso (<strong>'+nBR(w,1)+'kg</strong>): <strong>'+prot+'g</strong>. ';
@@ -15967,11 +16023,11 @@ function renderProgresso(cw,sw,rl,dh,ma){
   var pct=total&&perd?Math.min(100,Math.round((perd/total)*100)):null;
 
   // Peso atual
-  var _pw=el('progWeight');if(_pw)_pw.textContent=rd(cw,1)+' kg';
+  var _pw=el('progWeight');if(_pw)_pw.textContent=nBR(cw,1)+' kg';
 
   // Delta
-  if(perd&&perd>0) el('progDelta').innerHTML='<span style="color:#4ade80">−'+rd(perd,1)+' kg perdidos ▼</span>';
-  else if(perd&&perd<0) el('progDelta').innerHTML='<span style="color:#f3a88a">+'+rd(Math.abs(perd),1)+' kg ▲</span>';
+  if(perd&&perd>0) el('progDelta').innerHTML='<span style="color:#4ade80">−'+nBR(perd,1)+' kg perdidos ▼</span>';
+  else if(perd&&perd<0) el('progDelta').innerHTML='<span style="color:#f3a88a">+'+nBR(Math.abs(perd),1)+' kg ▲</span>';
   else{var _pd=el('progDelta');if(_pd)_pd.textContent='';}
 
   // Motivação
@@ -15999,9 +16055,9 @@ function renderProgresso(cw,sw,rl,dh,ma){
   }
 
   // Barra de jornada
-  var _ps=el('pdStart');if(_ps)_ps.textContent=sw?rd(sw,1)+' kg':'—';
-  var _pn=el('pdNow');if(_pn)_pn.textContent=rd(cw,1)+' kg';
-  var _pgo=el('pdGoal');if(_pgo)_pgo.textContent=gw?rd(gw,1)+' kg':'?';
+  var _ps=el('pdStart');if(_ps)_ps.textContent=sw?nBR(sw,1)+' kg':'—';
+  var _pn=el('pdNow');if(_pn)_pn.textContent=nBR(cw,1)+' kg';
+  var _pgo=el('pdGoal');if(_pgo)_pgo.textContent=gw?nBR(gw,1)+' kg':'?';
   var roadPct=pct!==null?pct:sw&&cw?Math.min(100,Math.max(0,Math.round(((sw-cw)/(sw*(gw?1:0.15)))*100))):0;
   setTimeout(function(){var _prd=el('progRoadFill');if(_prd)_prd.style.width=roadPct+'%';},80);
 
@@ -16011,12 +16067,12 @@ function renderProgresso(cw,sw,rl,dh,ma){
     var _mmw=el('midMarkerWrap');if(_mmw)_mmw.style.display='flex';
     var _mmd=el('midMarkerDot');if(_mmd)_mmd.className='prog-dot'+(cw<=mid?' current':'');
     var _mml=el('midMarkerLbl');if(_mml)_mml.textContent='50%';
-    var _mmv=el('midMarkerVal');if(_mmv)_mmv.textContent=rd(mid,1)+' kg';
+    var _mmv=el('midMarkerVal');if(_mmv)_mmv.textContent=nBR(mid,1)+' kg';
   }else el('midMarkerWrap').style.display='none';
 
   // KPIs
-  var _pp=el('pkPerd');if(_pp)_pp.textContent=perd&&perd>0?'−'+rd(perd,1)+' kg':'—';
-  var _pfa=el('pkFaltam');if(_pfa)_pfa.textContent=gw&&cw?rd(Math.max(0,cw-gw),1)+' kg':'—';
+  var _pp=el('pkPerd');if(_pp)_pp.textContent=perd&&perd>0?'−'+nBR(perd,1)+' kg':'—';
+  var _pfa=el('pkFaltam');if(_pfa)_pfa.textContent=gw&&cw?nBR(Math.max(0,cw-gw),1)+' kg':'—';
   // v3.10.25 (Fable P1 #3): mesmo helper unificado da Minha jornada.
   var _r = calcRitmoSemanalUnificado();
   var rl2 = _r.valor;
@@ -16138,7 +16194,7 @@ function render(){
     // v3.9.30: M.perda foi zerada na refactor; texto antigo mostrava '0,00 kg'.
     // Agora indica que a perda real vem do consumo registrado (saldoDoDia).
     el('kPEst').textContent='vem do consumo real';
-    el('kPMin').textContent=Math.round(M.pm)+'g';el('kPIdeal').textContent=Math.round(M.pi1)+'–'+Math.round(M.pi2)+'g';el('kAgua').textContent=Math.round(M.agua);
+    el('kPMin').textContent=Math.round(M.pm)+'g';el('kAgua').textContent=Math.round(M.agua);
     // v3.10.25 (Fable P1 #5): unidade honesta — 'X,Yg/kg de massa magra'.
     // Quando piso de seguranca (peso ideal x 1.0) ganha, copy reflete isso.
     var _kuni = el('kPMinUnidade');
@@ -16146,7 +16202,9 @@ function render(){
       if(M.protCalc.pisoUsado){
         _kuni.textContent = 'piso · peso ideal';
       } else {
-        _kuni.textContent = M.protCalc.coef.toFixed(1).replace('.', ',') + 'g/kg de massa magra';
+        // v3.10.95: mesmo texto do Perfil e do objetivo (antes mostrava o coeficiente somado, ex.: 2,0)
+        var _pMinObj = ((OBJETIVOS[getObjetivoAtual()]||{}).protMin || 1.8);
+        _kuni.textContent = 'a partir de ' + _pMinObj.toFixed(1).replace('.', ',') + ' g/kg de massa magra';
       }
     }
     // v3.1.5: mostrar fatores que compõem a meta
@@ -16169,17 +16227,17 @@ function render(){
     // v3.10.25 (Fable P1 #5): mostrar a base real (massa magra Boer ou piso peso ideal)
     var _baseProt;
     if(M.protCalc && M.protCalc.pisoUsado){
-      _baseProt = 'Piso de segurança · peso ideal '+rd(M.protCalc.pesoIdeal||0,1)+'kg × 1,0';
+      _baseProt = 'Piso de segurança · peso ideal '+nBR(M.protCalc.pesoIdeal||0,1)+'kg × 1,0';
     } else if(M.protCalc){
-      _baseProt = 'Massa magra '+rd(M.protCalc.lbm||0,1)+'kg (Boer) × '+M.protCalc.coef.toFixed(1).replace('.', ',');
+      _baseProt = 'Massa magra '+nBR(M.protCalc.lbm||0,1)+'kg (Boer) × '+M.protCalc.coef.toFixed(1).replace('.', ',');
     } else {
-      _baseProt = 'Peso: '+rd(cw||0,1)+'kg';
+      _baseProt = 'Peso: '+nBR(cw||0,1)+'kg';
     }
-    var _efp=el('efProt');if(_efp)_efp.innerHTML=_baseProt+' → Mín: <strong>'+Math.round(M.pm)+'g</strong> | Ideal: <strong>'+Math.round(M.pi1)+'–'+Math.round(M.pi2)+'g</strong>';
+    var _efp=el('efProt');if(_efp)_efp.innerHTML=_baseProt+' → Meta: <strong>'+Math.round(M.pm)+'g</strong>';
     var diet=buildDiet(M);
     if(diet){el('dietCard').style.display='block';el('dietSub').textContent='Meta: ~'+Math.round(M.meta)+' kcal, ~'+Math.round(M.pm)+'g proteína.';var dm2=el('dietMeals');dm2.innerHTML='';diet.forEach(function(meal){var d=document.createElement('div');d.className='diet-meal';d.innerHTML='<div class="diet-time">'+meal.t+'</div><div><div class="diet-desc">'+meal.d+'</div><div class="diet-prot">'+meal.p+'</div></div>';dm2.appendChild(d);});}
     else{var _dc=el('dietCard');if(_dc)_dc.style.display='none';}
-  }else{['kTMB','kGET','kMeta','kPEst','kPMin','kPIdeal','kAgua','kAguaH'].forEach(function(id){var _e=el(id);if(_e)_e.textContent='—';});var _kdh=el('kDefH');if(_kdh)_kdh.textContent='—';var _kahh=el('kAguaHH');if(_kahh)_kahh.textContent='Configure seu perfil';var _abw2=el('aguaBarWrap');if(_abw2)_abw2.style.display='none';var _peq2=el('peqEl');if(_peq2)_peq2.textContent='Configure seu perfil.';var _dc2=el('dietCard');if(_dc2)_dc2.style.display='none';}
+  }else{['kTMB','kGET','kMeta','kPEst','kPMin','kAgua','kAguaH'].forEach(function(id){var _e=el(id);if(_e)_e.textContent='—';});var _kdh=el('kDefH');if(_kdh)_kdh.textContent='—';var _kahh=el('kAguaHH');if(_kahh)_kahh.textContent='Configure seu perfil';var _abw2=el('aguaBarWrap');if(_abw2)_abw2.style.display='none';var _peq2=el('peqEl');if(_peq2)_peq2.textContent='Configure seu perfil.';var _dc2=el('dietCard');if(_dc2)_dc2.style.display='none';}
   if(S.caneta.farmaco){
     var _pc=el('proxCard');if(_pc)_pc.style.display='block';
     setTimeout(buildPKChart,50);var _df=el('dFarm');if(_df)_df.textContent=S.caneta.farmaco;var _dd=el('dDose');if(_dd)_dd.textContent=S.caneta.dose||'—';var sem2=semanaTratamentoDisplay();var _ds=el('dSem');if(_ds)_ds.textContent=sem2!==null?'Semana '+sem2:'—';
@@ -16864,21 +16922,21 @@ function renderProxDose(){
     inner.style.cssText='cursor:pointer;border-radius:var(--rlg);padding:16px 18px;display:flex;align-items:center;gap:14px;background:var(--warn-bg);border:1.5px solid var(--warn-brd)';
     ic.textContent='⏰';
     tag.style.color='var(--warn)';tag.textContent=diffH<=4?'DOSE HOJE — AGORA':'DOSE HOJE';
-    ttl.style.color='var(--ink)';ttl.textContent='Aplicar '+f+(S.caneta.dose?' '+S.caneta.dose+' mg':'');
+    ttl.style.color='var(--ink)';ttl.textContent='Aplicar '+f+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'');
     sub.style.color='var(--warn)';sub.textContent='Previsto para hoje · '+dtProx.toLocaleDateString('pt-BR');
   } else if(diffD<=2){
     // Amanhã
     inner.style.cssText='cursor:pointer;border-radius:var(--rlg);padding:16px 18px;display:flex;align-items:center;gap:14px;background:var(--blue-bg);border:1.5px solid var(--blue-brd)';
     ic.textContent='💉';
     tag.style.color='var(--blue)';tag.textContent='PRÓXIMA DOSE — AMANHÃ';
-    ttl.style.color='var(--ink)';ttl.textContent=f+(S.caneta.dose?' '+S.caneta.dose+' mg':'');
+    ttl.style.color='var(--ink)';ttl.textContent=f+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'');
     sub.style.color='var(--blue)';sub.textContent=dtProx.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   } else {
     // Dias normais
     inner.style.cssText='cursor:pointer;border-radius:var(--rlg);padding:16px 18px;display:flex;align-items:center;gap:14px;background:var(--g50);border:1px solid var(--g200)';
     ic.textContent='💉';
     tag.style.color='var(--g600)';tag.textContent='PRÓXIMA DOSE — EM '+diffD+' DIAS';
-    ttl.style.color='var(--ink)';ttl.textContent=f+(S.caneta.dose?' '+S.caneta.dose+' mg':'');
+    ttl.style.color='var(--ink)';ttl.textContent=f+(S.caneta.dose?' '+fmtDoseMg(S.caneta.dose):'');
     sub.style.color='var(--muted)';sub.textContent=dtProx.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   }
 }
@@ -16943,7 +17001,7 @@ function abrirResumo(){
 
   el('resumoNome').textContent=nome;
   el('resumoInfo').textContent=sex+' · '+idade+' · '+altura;
-  el('resumoPeso').textContent=cw?rd(cw,1)+' kg':'—';
+  el('resumoPeso').textContent=cw?nBR(cw,1)+' kg':'—';
   el('resumoPerda').textContent=perd?perd+' kg':'—';
   el('resumoMeta').textContent=meta?meta+' kg':'—';
   el('resumoSemanas').textContent=sem!==null?(sem+1)+'ª':'—'; // v3.10.94: semana em curso (base 1), igual às outras telas
@@ -16975,7 +17033,7 @@ function abrirResumo(){
       var seta=delta?( parseFloat(delta)<0?'↓':'↑'):'';
       var cor=delta?(parseFloat(delta)<0?'#16a34a':'#e88a6a'):'#6b7280';
       pesosHtml+='<span style="color:#6b7280">'+dataBR(w.date)+'</span>  '
-        +'<b>'+rd(w.weight,1)+' kg</b>'
+        +'<b>'+nBR(w.weight,1)+' kg</b>'
         +(delta?' <span style="color:'+cor+';font-size:12px">'+seta+' '+Math.abs(delta)+' kg</span>':'')
         +'<br>';
     });
@@ -17053,7 +17111,7 @@ function compartilharResumo(){
   var sw=S.profile.weightStartKg;
   var perd=sw&&cw&&sw>cw?rd(sw-cw,1):null;
   var sem=calcSemanas();
-  var nl='\n';var txt='*Relatório Sanova* — '+nome+nl+nl;txt+='Peso atual: '+(cw?rd(cw,1)+' kg':'—')+nl;txt+='Perdido: '+(perd?perd+' kg':'—')+nl;txt+='Meta: '+(S.profile.weightGoalKg?S.profile.weightGoalKg+' kg':'—')+nl;txt+=S.caneta.farmaco+' '+(S.caneta.dose||'')+'mg — Semana '+(sem||'—')+nl+nl;txt+='Gerado pelo Sanova';
+  var nl='\n';var txt='*Relatório Sanova* — '+nome+nl+nl;txt+='Peso atual: '+(cw?nBR(cw,1)+' kg':'—')+nl;txt+='Perdido: '+(perd?perd+' kg':'—')+nl;txt+='Meta: '+(S.profile.weightGoalKg?S.profile.weightGoalKg+' kg':'—')+nl;txt+=S.caneta.farmaco+' '+(S.caneta.dose||'')+'mg — Semana '+(sem||'—')+nl+nl;txt+='Gerado pelo Sanova';
   if(navigator.share){
     navigator.share({title:'Relatório Sanova — '+nome,text:txt})
       .catch(function(){});
@@ -20852,13 +20910,31 @@ function abrirPotenciaMed(){
     var t=el('potAccToggle'); if(t) try{ t.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
   }, 250);
 }
+function licaoDoDiaIdx(){
+  var diaAno=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0).getTime())/86400000);
+  return diaAno % _LICOES_DIA.length;
+}
 function abrirLicaoDia(){
   liberarMemoria(); go('saude');
   setTimeout(function(){
     var b=el('leiaTodoDiaBody');
     if(b && b.style.display==='none' && typeof toggleLeiaTodoDia==='function') toggleLeiaTodoDia();
-    if(b) try{ b.parentElement.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
-  }, 250);
+    if(!b) return;
+    // v3.10.95: abre no bloco da lição do título (antes parava no topo do acervo)
+    var alvo=null;
+    try{
+      var marca=_LICOES_DIA[licaoDoDiaIdx()].ic;
+      var todos=b.querySelectorAll('div');
+      for(var i=0;i<todos.length;i++){
+        if(String(todos[i].textContent||'').trim().indexOf(marca)===0){ alvo=todos[i].parentElement&&todos[i].parentElement!==b?todos[i].parentElement:todos[i]; break; }
+      }
+      if(!alvo){ for(var j=todos.length-1;j>=0;j--){ if(String(todos[j].textContent||'').indexOf(marca)>=0){ alvo=todos[j]; break; } } }
+    }catch(e){}
+    try{
+      (alvo||b.parentElement).scrollIntoView({behavior:'smooth',block:'start'});
+      if(alvo){ var _o=alvo.style.outline; alvo.style.outline='2px solid rgba(74,222,128,.8)'; alvo.style.outlineOffset='4px'; setTimeout(function(){ alvo.style.outline=_o; },2600); }
+    }catch(e){}
+  }, 300);
 }
 function abrirProgressoPeso(){
   liberarMemoria(); go('saude');
@@ -20890,14 +20966,13 @@ function renderAneisDia(){
     var dt=new Date(); dt.setDate(dt.getDate()-i);
     var ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
     var e=(S.daily||[]).find(function(x){return x.date===ds;});
-    if(e && e.exercicio && e.exercicio !== 'nao') treinos++; // v3.10.91: 'Não treinei' não conta
+    if(e && ehResistido(e.exercicio)) treinos++; // v3.10.95: o anel de treino conta só treino de força
   }
   _anel('anelTreinoRing','anelTreinoVal', treinos/3*100, '#8a6ad8', treinos+'/3');
 }
 function renderLicaoDia(){
   var t=el('licaoTitulo'); if(!t) return;
-  var diaAno=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0).getTime())/86400000);
-  var li=_LICOES_DIA[diaAno % _LICOES_DIA.length];
+  var li=_LICOES_DIA[licaoDoDiaIdx()];
   t.textContent='Lição de hoje: '+li.t;
   var ic=el('licaoIcone'); if(ic) ic.textContent=li.ic;
 }
@@ -22576,7 +22651,7 @@ function go(id){
 
     var av=nv(el('ciAgua').value,0);
     var disp=el('aguaCoposDisplay');
-    if(disp&&av>0){var copos=Math.round(av/250);disp.textContent=copos+' copo'+(copos!==1?'s':'')+' ('+(av/1000).toFixed(1)+'L)';}
+    if(disp&&av>0){var copos=Math.round(av/250);disp.textContent=copos+' copo'+(copos!==1?'s':'')+' ('+(av/1000).toFixed(1).replace('.',',')+' L)';}
   }
   if(id==='perfil'){popularPerfil();if(typeof renderPerfilCiclo==='function') renderPerfilCiclo();}
   if(id==='conta'){if(typeof renderMinhaConta==='function') renderMinhaConta();}
@@ -22918,7 +22993,7 @@ function renderRelatorio(){
     var diffSem = (_refSem >= startStr) ? semanaTratamentoEm(_refSem) : 0;
     if(diffSem >= 1){
       var farm = (S.caneta && S.caneta.farmaco) || '';
-      var dose = (S.caneta && S.caneta.dose) ? S.caneta.dose+' mg' : '';
+      var dose = (S.caneta && S.caneta.dose) ? fmtDoseMg(S.caneta.dose) : '';
       ctxTxt = 'Semana ' + diffSem + ' do tratamento';
       if(farm) ctxTxt += ' · ' + farm + (dose ? ' ' + dose : '');
     }
@@ -22946,8 +23021,22 @@ function renderRelatorio(){
       pesoTrendSub = 'vs. semana anterior';
       pesoTrendCls = diff < -0.05 ? 'pos' : (diff > 0.3 ? 'warn' : 'neutro');
     } else {
-      pesoTrend = nBR(ult,1) + ' kg';
-      pesoTrendSub = 'Primeiro registro';
+      // v3.10.95: sem pesagem na semana anterior, compara com a última pesagem
+      // antes desta semana, com a 1ª desta semana ou com o peso inicial.
+      var _antes = (S.weights||[]).filter(function(w){ return w.date < fmtData(seg); }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+      var _ref = null, _refTxt = '';
+      if(_antes.length){ _ref = _antes[_antes.length-1].weight; _refTxt = 'vs. última pesagem'; }
+      else if(pesoSemana.length >= 2){ _ref = pesoSemana[0].weight; _refTxt = 'desde o início da semana'; }
+      else if(S.profile && S.profile.weightStartKg){ _ref = S.profile.weightStartKg; _refTxt = 'vs. peso inicial'; }
+      if(_ref !== null){
+        var _df = ult - _ref;
+        pesoTrend = (_df < 0 ? '' : '+') + nBR(_df,1) + ' kg';
+        pesoTrendSub = _refTxt;
+        pesoTrendCls = _df < -0.05 ? 'pos' : (_df > 0.3 ? 'warn' : 'neutro');
+      } else {
+        pesoTrend = nBR(ult,1) + ' kg';
+        pesoTrendSub = 'Primeiro registro';
+      }
     }
   }
   el('relPesoTrend').textContent = pesoTrend;
@@ -23290,7 +23379,7 @@ function renderRelatorio(){
       sugestoes.push('<strong>Hidratação:</strong> comece o dia com 1 copo d\'água antes do café. GLP-1 reduz a sede — não confie só na vontade.');
     }
     if(exercBatidos < metaExerc){
-      sugestoes.push('<strong>Movimento:</strong> mesmo caminhada de 20 minutos preserva massa magra. Consistência > intensidade.');
+      sugestoes.push('<strong>Movimento:</strong> mesmo uma caminhada de 20 minutos preserva massa magra. Consistência > intensidade.');
     }
     if(sintomasSemana.length >= 3){
       sugestoes.push('<strong>Sintomas:</strong> múltiplos dias com sintomas — vale conferir orientações na Central de Saúde, e considerar levar este relatório à próxima consulta.');
@@ -23425,7 +23514,7 @@ function salvarGeminiKey(){
   var m=document.getElementById('geminiKeyModal');
   if(m)m.remove();
 }
-function toast(msg,dur){var t=el('toastEl');if(!t){t=document.createElement('div');t.id='toastEl';t.style.cssText='position:fixed;bottom:calc(108px + var(--safe-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--g700);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;text-align:center;max-width:85vw';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},dur||2500);}
+function toast(msg,dur){var t=el('toastEl');if(!t){t=document.createElement('div');t.id='toastEl';t.style.cssText='position:fixed;bottom:calc(108px + var(--safe-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--g700);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;text-align:center;max-width:85vw';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';t.style.pointerEvents='none';t.style.opacity='1';clearTimeout(t._t);clearTimeout(t._t2);t._t=setTimeout(function(){t.style.opacity='0';t._t2=setTimeout(function(){t.style.display='none';},350);},Math.min(dur||2500,6000));}
 
 function btnFeedback(btn,msg,dur){
   if(!btn) return;

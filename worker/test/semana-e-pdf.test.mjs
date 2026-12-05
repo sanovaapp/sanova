@@ -43,3 +43,20 @@ test('PDF: adesao sobre dias de uso, macros da refeicao, sem sinais fora do alfa
   assert.match(html, /if\(_dias >= 1 && _dias < totalDias\) totalDias = _dias;/);
   assert.doesNotMatch(html, /doc\.text\('[^']*[≥−]/);
 });
+
+test('exercicio: duracao informada e gasto proporcional; forca separada de aerobico', () => {
+  assert.match(html, /function pedirDuracaoExerc\(op, cb\)/);
+  assert.doesNotMatch(html, /calcDeficitExerc\(op\.v, 60\)/);
+  assert.match(html, /if\(e && ehResistido\(e\.exercicio\)\) treinos\+\+/);
+  assert.doesNotMatch(html, /registrado!'/);
+});
+
+test('proteina: uma faixa so e o mesmo texto do Perfil', () => {
+  assert.doesNotMatch(html, /id="kPIdeal"/);
+  assert.match(html, /'a partir de ' \+ _pMinObj\.toFixed\(1\)\.replace\('\.', ','\) \+ ' g\/kg de massa magra'/);
+});
+
+test('dose e peso saem com virgula decimal', () => {
+  assert.doesNotMatch(html, /S\.caneta\.dose\s*\+\s*' mg'/);
+  assert.doesNotMatch(html, /\brd\([^;\n]{1,40},\s*1\)\s*\+\s*' kg/);
+});
